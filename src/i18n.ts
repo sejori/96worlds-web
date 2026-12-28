@@ -18,7 +18,7 @@ type Dict = Record<string, string>;
 
 const en: Dict = {
   'meta.title.home': '96worlds.gg — Create a world. Write the rules. Bring your friends!',
-  'meta.title.studio': 'Web Studio (under construction) — 96worlds.gg',
+  'meta.title.studio': 'Web Studio — 96worlds.gg',
   'meta.description':
     'The 96worlds.gg client is your home to create, share, and join living multiplayer games. Create a world. Write the rules. Bring your friends!',
 
@@ -132,7 +132,7 @@ const en: Dict = {
 
 const ptBR: Dict = {
   'meta.title.home': '96worlds.gg — Crie um mundo. Escreva as regras. Traga seus amigos!',
-  'meta.title.studio': 'Estúdio Web (em construção) — 96worlds.gg',
+  'meta.title.studio': 'Estúdio Web — 96worlds.gg',
   'meta.description':
     'O cliente 96worlds.gg é o seu lugar para criar, compartilhar e jogar mundos multiplayer vivos. Crie um mundo. Escreva as regras. Traga seus amigos!',
 
@@ -246,7 +246,7 @@ const ptBR: Dict = {
 
 const ja: Dict = {
   'meta.title.home': '96worlds.gg — 世界を創る。ルールを書く。仲間を呼ぼう！',
-  'meta.title.studio': 'Webスタジオ（工事中）— 96worlds.gg',
+  'meta.title.studio': 'Webスタジオ — 96worlds.gg',
   'meta.description':
     '96worlds.ggクライアントは、マルチプレイヤーゲームを創り、共有し、参加できるプラットフォームです。世界を創る。ルールを書く。仲間を呼ぼう！',
 
