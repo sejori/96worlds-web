@@ -1462,3 +1462,83 @@ h2.brush-title,
     }
   }
 }
+
+
+/* ==========================================================================
+   Clean Editorial Studio Refresh (2026)
+   Calmer surfaces, crisp 1px borders, generous breathing room, zero clutter.
+   ========================================================================== */
+:root {
+  --radius: 16px;
+  --elev-1: 0 1px 2px rgb(15 23 42 / 0.04);
+  --elev-2: 0 8px 24px rgb(15 23 42 / 0.06);
+  --elev-3: 0 16px 40px rgb(15 23 42 / 0.10);
+}
+
+.site-header {
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+
+.hero-speedlines {
+  opacity: 0.08 !important;
+}
+
+.hero {
+  padding-block: clamp(3.5rem, 7vw, 5.5rem) clamp(2.5rem, 5vw, 4rem);
+}
+
+.hero-title {
+  letter-spacing: -0.02em;
+  line-height: 1.04;
+}
+
+.card,
+.prompt-card,
+.video-card,
+.pillar-card,
+.download-card {
+  border: 1px solid var(--border);
+  box-shadow: var(--elev-1);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.video-frame.video-showcase-container {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: var(--elev-2);
+  background: #0a0d14;
+}
+
+.showcase-tab {
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-weight: 500;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.showcase-tab.is-active {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+}
+
+.agent-telemetry-pill {
+  margin-top: 0.85rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}

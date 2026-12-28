@@ -11,6 +11,13 @@ export interface ShowcaseCartridge {
   videoWebm: string;
   videoMp4: string;
   poster: string;
+  telemetry?: {
+    costUsd?: number;
+    tokens?: number;
+    turns?: number;
+    messages?: number;
+    durationSec?: number;
+  };
 }
 
 export const CARTRIDGES: ShowcaseCartridge[] = cartridgesData as ShowcaseCartridge[];
@@ -27,6 +34,7 @@ export function initShowcaseCarousel(): {
   const titleEl = document.getElementById('showcase-title');
   const resultEl = document.getElementById('showcase-result');
   const promptEl = document.getElementById('showcase-prompt');
+  const telemetryEl = document.getElementById('showcase-telemetry');
   const videoEl = document.getElementById('demo-showcase-video') as HTMLVideoElement | null;
   const copyBtn = document.getElementById('copy-prompt-btn');
   const prevBtn = document.getElementById('showcase-prev');
@@ -47,6 +55,19 @@ export function initShowcaseCarousel(): {
     if (resultEl) resultEl.textContent = item.result;
     if (promptEl) {
       promptEl.textContent = item.prompt;
+    }
+    if (telemetryEl) {
+      const t = item.telemetry;
+      if (t && typeof t.costUsd === 'number') {
+        const parts = ['5 AI Agents'];
+        if (t.turns) parts.push(`${t.turns} turns`);
+        if (t.messages) parts.push(`${t.messages} msgs`);
+        parts.push(`$${t.costUsd.toFixed(3)}`);
+        if (t.durationSec) parts.push(`${Math.round(t.durationSec)}s`);
+        telemetryEl.textContent = parts.join(' · ');
+      } else {
+        telemetryEl.textContent = '5 AI Agents · Actualised Core v0.1.4 · Live Keycap Controls';
+      }
     }
 
     // Cancel typing animation if active and mark complete
