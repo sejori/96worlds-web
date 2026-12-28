@@ -11,12 +11,12 @@
     "videoMp4": "./showcase/action-rpg.mp4",
     "poster": "./showcase/action-rpg-poster.jpg",
     "telemetry": {
-      "costUsd": 0.07846,
-      "tokens": 170646,
-      "turns": 22,
-      "messages": 25,
-      "durationSec": 187.9,
-      "scultaModels": 6
+      "costUsd": 1.13737,
+      "tokens": 3908923,
+      "turns": 101,
+      "messages": 86,
+      "durationSec": 948.4,
+      "scultaModels": 33
     }
   },
   {
@@ -31,12 +31,12 @@
     "videoMp4": "./showcase/tick-sandbox.mp4",
     "poster": "./showcase/tick-sandbox-poster.jpg",
     "telemetry": {
-      "costUsd": 0.14322,
-      "tokens": 323843,
-      "turns": 39,
-      "messages": 23,
-      "durationSec": 193.2,
-      "scultaModels": 13
+      "costUsd": 1.12213,
+      "tokens": 4223255,
+      "turns": 102,
+      "messages": 69,
+      "durationSec": 832.2,
+      "scultaModels": 18
     }
   },
   {
@@ -51,12 +51,12 @@
     "videoMp4": "./showcase/voxel-survival.mp4",
     "poster": "./showcase/voxel-survival-poster.jpg",
     "telemetry": {
-      "costUsd": 0.27787,
-      "tokens": 1023566,
-      "turns": 56,
-      "messages": 29,
-      "durationSec": 203.1,
-      "scultaModels": 18
+      "costUsd": 1.08742,
+      "tokens": 4043731,
+      "turns": 111,
+      "messages": 65,
+      "durationSec": 685.5,
+      "scultaModels": 64
     }
   },
   {
@@ -71,12 +71,12 @@
     "videoMp4": "./showcase/4x-strategy.mp4",
     "poster": "./showcase/4x-strategy-poster.jpg",
     "telemetry": {
-      "costUsd": 0.24328,
-      "tokens": 594871,
-      "turns": 54,
-      "messages": 34,
-      "durationSec": 306.9,
-      "scultaModels": 12
+      "costUsd": 1.02961,
+      "tokens": 3982759,
+      "turns": 100,
+      "messages": 50,
+      "durationSec": 713.0,
+      "scultaModels": 22
     }
   },
   {
