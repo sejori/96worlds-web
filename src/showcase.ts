@@ -17,6 +17,7 @@ export interface ShowcaseCartridge {
     turns?: number;
     messages?: number;
     durationSec?: number;
+    scultaModels?: number;
   };
 }
 
@@ -59,14 +60,15 @@ export function initShowcaseCarousel(): {
     if (telemetryEl) {
       const t = item.telemetry;
       if (t && typeof t.costUsd === 'number') {
-        const parts = ['5 AI Agents'];
+        const parts = ['7 AI Agents'];
+        if (t.scultaModels) parts.push(`${t.scultaModels} Sculta 3D`);
         if (t.turns) parts.push(`${t.turns} turns`);
         if (t.messages) parts.push(`${t.messages} msgs`);
         parts.push(`$${t.costUsd.toFixed(3)}`);
         if (t.durationSec) parts.push(`${Math.round(t.durationSec)}s`);
         telemetryEl.textContent = parts.join(' · ');
       } else {
-        telemetryEl.textContent = '5 AI Agents · Actualised Core v0.1.4 · Live Keycap Controls';
+        telemetryEl.textContent = '7 AI Agents · Sculta 3D · Actualised Core v0.1.4 · Live Controls';
       }
     }
 

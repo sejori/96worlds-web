@@ -87,11 +87,12 @@
     "videoMp4": "./showcase/arena-fps.mp4",
     "poster": "./showcase/arena-fps-poster.jpg",
     "telemetry": {
-      "costUsd": 0.0297,
-      "tokens": 85597,
-      "turns": 15,
-      "messages": 4,
-      "durationSec": 70.0
+      "costUsd": 0.11724,
+      "tokens": 302502,
+      "turns": 37,
+      "messages": 19,
+      "durationSec": 148.9,
+      "scultaModels": 23
     }
   },
   {
