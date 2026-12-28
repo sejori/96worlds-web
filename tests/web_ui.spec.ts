@@ -245,49 +245,122 @@ test.describe('96worlds.gg Web Suite', () => {
     await expect(htmlEl).not.toHaveAttribute('data-theme', /.+/);
   });
 
-  test('Web Studio page is linked and displays Under Construction status', async ({ page }) => {
+  test('Web Studio page is linked and provides Sign-In, Admin Gifting, Generator, and Play-in-Browser Touch Controller', async ({ page }) => {
+    // Mock backend API calls cleanly so tests are deterministic and fast
+    await page.route('**/health', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok', active_realms: 2 }) }),
+    );
+    await page.route('**/api/worlds', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          runtime: 'workerd',
+          worlds: [
+            {
+              world_id: 'wld_demo1',
+              room_code: 'W96-1001',
+              title: 'Sky Citadel Arena',
+              cartridge_id: 'template-action-rpg',
+              active_players: 2,
+              max_players: 8,
+              runtime: 'workerd',
+            },
+          ],
+        }),
+      }),
+    );
+    await page.route('**/api/auth/google', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          token: 'test_admin_jwt',
+          user: { id: 'usr_admin', email: 'admin@96worlds.gg', name: 'Admin', credits_remaining: 250, is_admin: true },
+        }),
+      }),
+    );
+    await page.route('**/api/admin/users', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ users: [{ key: 'usr_admin', credits_remaining: 250 }] }),
+      }),
+    );
+    await page.route('**/api/admin/credits/gift', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: true, new_balance: 300 }),
+      }),
+    );
+    await page.route('**/api/auth/me', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ id: 'usr_admin', email: 'admin@96worlds.gg', name: 'Admin', credits_remaining: 300, is_admin: true }),
+      }),
+    );
+
     await page.goto('./');
     const studioLink = page.locator('#nav-studio');
     await expect(studioLink).toBeVisible();
     await expect(studioLink).toHaveAttribute('href', './studio.html');
 
-    // Navigate to studio page
     await page.goto('./studio.html');
-    await expect(page).toHaveTitle(/Web Studio \(under construction\) — 96worlds\.gg/i);
-    await expect(page.getByRole('heading', { name: /Under construction/i })).toBeVisible();
+    await expect(page).toHaveTitle(/Web Studio — 96worlds\.gg/i);
+    await expect(page.getByRole('heading', { name: 'Web Studio', exact: true })).toBeVisible();
+    await expect(page.locator('#world-gen-form')).toBeVisible();
 
-    // Japanese "工事中" hanko seal on the studio page
-    const studioHanko = page.locator('.hanko-hero');
-    await expect(studioHanko).toBeVisible();
-    await expect(studioHanko).toContainText('工事中');
+    // Sign in as admin creator and verify Admin Credit Gifting console appears
+    await page.locator('#auth-email-input').fill('admin@96worlds.gg');
+    await page.locator('#btn-creator-signin').click();
+    await expect(page.locator('#auth-admin-badge')).toBeVisible();
+    await expect(page.locator('#admin-console-panel')).toBeVisible();
+    await expect(page.locator('#studio-credits-badge')).toContainText('250');
 
-    // Feature preview cards
-    await expect(page.getByText('Game gallery')).toBeVisible();
-    await expect(page.getByText('3D asset viewer')).toBeVisible();
-    await expect(page.getByText('Share pages')).toBeVisible();
+    // Gift credits
+    await page.locator('#btn-admin-gift').click();
+    await expect(page.locator('#admin-gift-feedback')).toContainText('Granted 50 credits');
+
+    // Play in Browser + Touch Controller toggle
+    const playBtn = page.locator('[data-play-index="0"]');
+    await expect(playBtn).toBeVisible();
+    await playBtn.click();
+    await expect(page.locator('#player-stage-section')).toBeVisible();
+    await expect(page.locator('#player-world-title')).toHaveText('Sky Citadel Arena');
+
+    const touchToggle = page.locator('#btn-toggle-touch');
+    await expect(touchToggle).toBeVisible();
+    if ((await touchToggle.getAttribute('aria-pressed')) !== 'true') {
+      await touchToggle.click();
+    }
+    await expect(page.locator('#touch-controller-overlay')).toBeVisible();
+    await expect(page.locator('#virtual-stick')).toBeVisible();
+    await expect(page.locator('[data-touch-action="ATTACK"]')).toBeVisible();
+    await expect(page.locator('[data-touch-action="JUMP"]')).toBeVisible();
   });
 
   test('Mobile viewports have zero horizontal overflow across showcase and page flow', async ({ page }) => {
     for (const width of [320, 375, 390, 414]) {
       await page.setViewportSize({ width, height: 844 });
-      await page.goto('./');
+      for (const target of ['./', './studio.html']) {
+        await page.goto(target);
 
-      const overflow = await page.evaluate(() => {
-        const docW = document.documentElement.clientWidth;
-        const scrollW = document.documentElement.scrollWidth;
-        const bodyScrollW = document.body.scrollWidth;
-        const showcase = document.getElementById('showcase');
-        const showcaseScrollW = showcase ? showcase.scrollWidth : 0;
-        return {
-          docW,
-          scrollW,
-          bodyScrollW,
-          showcaseScrollW,
-          hasHorizontalScroll: scrollW > docW || bodyScrollW > docW,
-        };
-      });
+        const overflow = await page.evaluate(() => {
+          const docW = document.documentElement.clientWidth;
+          const scrollW = document.documentElement.scrollWidth;
+          const bodyScrollW = document.body.scrollWidth;
+          return {
+            docW,
+            scrollW,
+            bodyScrollW,
+            hasHorizontalScroll: scrollW > docW || bodyScrollW > docW,
+          };
+        });
 
-      expect(overflow.hasHorizontalScroll, `Horizontal overflow detected at viewport ${width}px: scrollWidth=${overflow.scrollW}, clientWidth=${overflow.docW}`).toBeFalsy();
+        expect(overflow.hasHorizontalScroll, `Horizontal overflow on ${target} at ${width}px: scrollWidth=${overflow.scrollW}, clientWidth=${overflow.docW}`).toBeFalsy();
+      }
     }
   });
 });

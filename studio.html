@@ -4,7 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="color-scheme" content="light dark" />
     <script>
-      // Apply any stored theme override before first paint; otherwise default to system theme.
       try {
         const storedTheme = localStorage.getItem('96worlds_theme');
         if (storedTheme === 'dark' || storedTheme === 'light') {
@@ -13,22 +12,13 @@
       } catch (e) {}
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Web Studio (under construction) — 96worlds.gg</title>
+    <title>Web Studio — 96worlds.gg</title>
     <meta
       name="description"
-      content="The 96worlds.gg client is your home to create, share, and join living multiplayer games. Create a world. Write the rules. Bring your friends!"
+      content="Sign in, manage creator credits, generate original 3D worlds with our 9-agent studio, and play hosted worlds directly in your browser with touch controls."
     />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfaf7" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1016" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="96worlds.gg" />
-    <meta property="og:title" content="96worlds.gg Web Studio — coming soon" />
-    <meta property="og:url" content="%VITE_SITE_URL%studio.html" />
-    <meta property="og:image" content="%VITE_SITE_URL%og-image.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="%VITE_SITE_URL%og-image.png" />
     <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="stylesheet" href="./src/style.css" />
@@ -58,11 +48,6 @@
           <a href="./#how" data-i18n="nav.how">How it works</a>
           <a href="./#download" data-i18n="nav.download">Download</a>
           <a href="./studio.html" id="nav-studio" aria-current="page" data-i18n="nav.studio">Web Studio</a>
-          <span class="discord-link is-soon" aria-disabled="true">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm4 6.5a1.5 1.5 0 1 0 0 .01Zm8 0a1.5 1.5 0 1 0 0 .01Z" /></svg>
-            <span data-i18n="nav.discord">Discord</span>
-            <span class="soon-ribbon" data-i18n="common.soon">Coming soon</span>
-          </span>
 
           <div class="nav-controls">
             <label class="lang-select">
@@ -89,44 +74,192 @@
       </div>
     </header>
 
-    <main id="main">
-      <section class="hero studio-hero">
-        <div class="hero-speedlines" aria-hidden="true"></div>
-        <div class="container hero-inner">
-          <p class="eyebrow" data-i18n="studio.eyebrow">Web Studio</p>
-          <h1 class="brush-title hero-title" data-i18n="studio.title">Under construction</h1>
-          <p class="hero-lead" data-i18n="studio.body">
-            Soon you will be able to browse screenshots of your games and inspect their 3D assets right from your browser.
-          </p>
-          <div class="hero-actions">
-            <a href="./#download" class="btn btn-cta btn-lg" data-i18n="studio.cta">Get the launcher</a>
-            <a href="./" class="btn btn-ghost btn-lg" data-i18n="studio.back">Back to home</a>
+    <main id="main" class="studio-main">
+      <section class="studio-topbar-section">
+        <div class="container">
+          <div class="studio-heading-row">
+            <div>
+              <p class="eyebrow">96worlds.gg Platform</p>
+              <h1 class="studio-page-title">Web Studio</h1>
+              <p class="studio-page-sub">
+                Generate original 3D worlds with our 9-agent studio, manage credits, and play hosted rooms in the browser with touch controls.
+              </p>
+            </div>
+            <div class="studio-runtime-pill" id="studio-runtime-status" role="status">
+              <span class="studio-dot"></span>
+              <span>Checking control plane…</span>
+            </div>
           </div>
-          <div class="hanko hanko-hero" role="img" data-i18n-attr="aria-label:studio.stampLabel" aria-label="Under construction">
-            <span aria-hidden="true">工事中</span>
+
+          <!-- Account & Auth Bar -->
+          <div class="card studio-panel" id="studio-auth-panel">
+            <div id="auth-signed-out" class="studio-auth-row">
+              <div class="studio-auth-copy">
+                <h2>Creator Sign-In</h2>
+                <p>Sign in with your email to generate worlds, track credits, and unlock admin gifting if listed in <code>ADMIN_EMAILS</code>.</p>
+              </div>
+              <form id="auth-signin-form" class="studio-inline-form">
+                <label class="visually-hidden" for="auth-email-input">Email address</label>
+                <input
+                  id="auth-email-input"
+                  type="email"
+                  class="studio-input"
+                  placeholder="creator@96worlds.gg"
+                  value="creator_guest@playable.gg"
+                  required
+                />
+                <button type="submit" id="btn-creator-signin" class="btn btn-cta">Sign In</button>
+              </form>
+            </div>
+
+            <div id="auth-signed-in" class="studio-auth-row" hidden>
+              <div class="studio-user-meta">
+                <strong id="auth-user-email">—</strong>
+                <span class="studio-badge studio-badge-admin" id="auth-admin-badge" hidden>ADMIN</span>
+                <span class="studio-badge studio-badge-credits" id="studio-credits-badge">Credits: 0</span>
+              </div>
+              <div class="studio-auth-actions">
+                <button type="button" id="btn-refresh-user" class="btn btn-ghost">Refresh</button>
+                <button type="button" id="btn-sign-out" class="btn btn-ghost">Sign Out</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Admin Credit Gifting Panel (visible only when user.is_admin === true) -->
+          <div class="card studio-panel studio-admin-panel" id="admin-console-panel" hidden>
+            <div class="studio-panel-header">
+              <div>
+                <h2>Admin Credit Gifting</h2>
+                <p>Grant credits to yourself or any creator email (pre-grants apply automatically on sign-in).</p>
+              </div>
+              <span class="studio-badge studio-badge-admin">ADMIN ONLY</span>
+            </div>
+            <form id="admin-gift-form" class="studio-admin-form">
+              <label class="studio-field">
+                <span>Target Email</span>
+                <input id="admin-gift-email" type="email" class="studio-input" placeholder="you@domain.com" required />
+              </label>
+              <label class="studio-field">
+                <span>Amount</span>
+                <input id="admin-gift-amount" type="number" min="1" max="100000" value="50" class="studio-input" required />
+              </label>
+              <label class="studio-field">
+                <span>Reason</span>
+                <input id="admin-gift-reason" type="text" class="studio-input" value="Creator grant" />
+              </label>
+              <button type="submit" id="btn-admin-gift" class="btn btn-cta">Gift Credits</button>
+            </form>
+            <p class="studio-feedback" id="admin-gift-feedback" role="status"></p>
+            <div class="studio-ledger-wrap">
+              <div class="studio-ledger-head">
+                <h3>User Credit Ledgers</h3>
+                <button type="button" id="btn-admin-load-users" class="btn btn-ghost btn-sm">Reload Users</button>
+              </div>
+              <ul id="admin-users-list" class="studio-users-list"></ul>
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="section">
+      <!-- Browser Play Stage + Touch Controller -->
+      <section class="studio-section" id="player-stage-section" hidden>
         <div class="container">
-          <ul class="pillars studio-features">
-            <li class="card pillar reveal">
-              <span class="kanji-badge kanji-red" aria-hidden="true">画</span>
-              <h3 data-i18n="studio.feature1.title">Game gallery</h3>
-              <p data-i18n="studio.feature1.body">Screenshots and clips captured from every build of your games.</p>
-            </li>
-            <li class="card pillar reveal">
-              <span class="kanji-badge kanji-blue" aria-hidden="true">形</span>
-              <h3 data-i18n="studio.feature2.title">3D asset viewer</h3>
-              <p data-i18n="studio.feature2.body">Spin, inspect and share the models generated for your worlds.</p>
-            </li>
-            <li class="card pillar reveal">
-              <span class="kanji-badge kanji-red" aria-hidden="true">共</span>
-              <h3 data-i18n="studio.feature3.title">Share pages</h3>
-              <p data-i18n="studio.feature3.body">A link your friends can open to see your game and grab the launcher.</p>
-            </li>
-          </ul>
+          <div class="card studio-panel studio-player-card">
+            <div class="studio-panel-header">
+              <div>
+                <p class="eyebrow" id="player-world-meta">HOSTED WORLD</p>
+                <h2 id="player-world-title">World Preview</h2>
+              </div>
+              <div class="studio-player-controls-bar">
+                <button type="button" id="btn-toggle-touch" class="btn btn-ghost btn-sm" aria-pressed="true">
+                  Touch Controls: ON
+                </button>
+                <button type="button" id="btn-close-player" class="btn btn-ghost btn-sm">Close</button>
+              </div>
+            </div>
+
+            <div class="studio-stage-wrap" id="studio-stage-wrap">
+              <div class="studio-stage-media" id="studio-stage-media">
+                <video id="player-stage-video" class="studio-stage-video" playsinline muted loop controls></video>
+                <iframe
+                  id="player-godot-iframe"
+                  class="studio-stage-iframe"
+                  title="96worlds Godot Web Runtime"
+                  hidden
+                  allow="autoplay; fullscreen; gamepad"
+                ></iframe>
+                <div class="studio-stage-hud" id="player-stage-hud">
+                  <span id="player-ws-status">Room: demo</span>
+                  <span id="touch-readout">Input: idle</span>
+                </div>
+
+                <!-- Interactive Touch Screen Controller Overlay -->
+                <div class="studio-touch-overlay" id="touch-controller-overlay" aria-label="Virtual Touch Controller">
+                  <div class="virtual-stick" id="virtual-stick" role="application" aria-label="Virtual movement stick">
+                    <div class="virtual-stick-ring"></div>
+                    <div class="virtual-stick-knob" id="virtual-stick-knob"></div>
+                  </div>
+                  <div class="touch-action-cluster" aria-label="Touch action buttons">
+                    <button type="button" class="touch-btn touch-btn-sm" data-touch-action="PAUSE">PAUSE</button>
+                    <button type="button" class="touch-btn touch-btn-secondary" data-touch-action="USE">USE</button>
+                    <button type="button" class="touch-btn touch-btn-sm" data-touch-action="JUMP">JUMP</button>
+                    <button type="button" class="touch-btn touch-btn-primary" data-touch-action="ATTACK">ATTACK</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p class="studio-stage-note" id="player-stage-note">
+              Play directly using WASD or drag the virtual thumbstick and tap ATTACK / JUMP / USE / PAUSE. Set <code>VITE_GODOT_WEB_URL</code> to mount the live Godot 4.7 WebAssembly runtime artifact.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- World Generator & Hosted Worlds -->
+      <section class="studio-section">
+        <div class="container studio-two-col">
+          <div class="card studio-panel" id="generator-panel">
+            <h2>Generate a New World</h2>
+            <p class="studio-muted">
+              Dispatches our 9-agent game studio (Kael, Sora, Vex, Geoff, John, Nora, Maya, Jane, Jenny) with live playtest probing and seeded DST fuzzing ($1.00 quality target).
+            </p>
+            <form id="world-gen-form" class="studio-stack-form">
+              <label class="studio-field">
+                <span>World Prompt</span>
+                <textarea
+                  id="gen-prompt"
+                  class="studio-input studio-textarea"
+                  rows="4"
+                  placeholder="Describe your 3D world, mechanics, enemies, lighting, and objective…"
+                  required
+                >Create a sunlit sky-citadel arena with floating basalt bridges, glowing wind shrines, and a sentinel guardian at the summit.</textarea>
+              </label>
+              <label class="studio-field">
+                <span>Starter Cartridge</span>
+                <select id="gen-cartridge" class="studio-input">
+                  <option value="template-action-rpg">Action-RPG Dungeon Crawler</option>
+                  <option value="template-arena-fps">Arena Hero FPS</option>
+                  <option value="template-voxel-survival">Voxel Sandbox &amp; Survival</option>
+                  <option value="template-4x-strategy">4X Strategy Tabletop</option>
+                  <option value="template-tick-sandbox">Tick-Based MMO Sandbox</option>
+                  <option value="template-collector-tycoon">Collector &amp; Idle Tycoon</option>
+                </select>
+              </label>
+              <button type="submit" id="btn-generate-world" class="btn btn-cta btn-lg">Generate World (3 Credits)</button>
+            </form>
+            <div class="studio-feedback" id="gen-status-output" role="status"></div>
+          </div>
+
+          <div class="card studio-panel" id="worlds-directory-panel">
+            <div class="studio-panel-header">
+              <div>
+                <h2>Hosted Worlds &amp; Rooms</h2>
+                <p class="studio-muted">Open any world in the browser with the touch controller or connect to a <code>workerd</code> Durable Object room.</p>
+              </div>
+              <button type="button" id="btn-refresh-worlds" class="btn btn-ghost btn-sm">Refresh</button>
+            </div>
+            <div id="worlds-grid" class="studio-worlds-grid"></div>
+          </div>
         </div>
       </section>
     </main>
@@ -154,5 +287,6 @@
     </footer>
 
     <script type="module" src="./src/main.ts"></script>
+    <script type="module" src="./src/studio.ts"></script>
   </body>
 </html>
