@@ -11,11 +11,12 @@
     "videoMp4": "./showcase/action-rpg.mp4",
     "poster": "./showcase/action-rpg-poster.jpg",
     "telemetry": {
-      "costUsd": 0.02748,
-      "tokens": 89819,
-      "turns": 19,
-      "messages": 14,
-      "durationSec": 151.1
+      "costUsd": 0.07846,
+      "tokens": 170646,
+      "turns": 22,
+      "messages": 25,
+      "durationSec": 187.9,
+      "scultaModels": 6
     }
   },
   {
@@ -30,11 +31,12 @@
     "videoMp4": "./showcase/tick-sandbox.mp4",
     "poster": "./showcase/tick-sandbox-poster.jpg",
     "telemetry": {
-      "costUsd": 0.02178,
-      "tokens": 69061,
-      "turns": 13,
-      "messages": 4,
-      "durationSec": 45.2
+      "costUsd": 0.14322,
+      "tokens": 323843,
+      "turns": 39,
+      "messages": 23,
+      "durationSec": 193.2,
+      "scultaModels": 13
     }
   },
   {
@@ -49,11 +51,12 @@
     "videoMp4": "./showcase/voxel-survival.mp4",
     "poster": "./showcase/voxel-survival-poster.jpg",
     "telemetry": {
-      "costUsd": 0.04606,
-      "tokens": 103326,
-      "turns": 15,
-      "messages": 9,
-      "durationSec": 106.5
+      "costUsd": 0.27787,
+      "tokens": 1023566,
+      "turns": 56,
+      "messages": 29,
+      "durationSec": 203.1,
+      "scultaModels": 18
     }
   },
   {
@@ -68,11 +71,12 @@
     "videoMp4": "./showcase/4x-strategy.mp4",
     "poster": "./showcase/4x-strategy-poster.jpg",
     "telemetry": {
-      "costUsd": 0.02702,
-      "tokens": 73082,
-      "turns": 12,
-      "messages": 9,
-      "durationSec": 68.5
+      "costUsd": 0.24328,
+      "tokens": 594871,
+      "turns": 54,
+      "messages": 34,
+      "durationSec": 306.9,
+      "scultaModels": 12
     }
   },
   {
@@ -87,12 +91,12 @@
     "videoMp4": "./showcase/arena-fps.mp4",
     "poster": "./showcase/arena-fps-poster.jpg",
     "telemetry": {
-      "costUsd": 0.11724,
-      "tokens": 302502,
-      "turns": 37,
-      "messages": 19,
-      "durationSec": 148.9,
-      "scultaModels": 23
+      "costUsd": 0.23952,
+      "tokens": 584067,
+      "turns": 64,
+      "messages": 35,
+      "durationSec": 269.1,
+      "scultaModels": 31
     }
   },
   {
@@ -107,11 +111,12 @@
     "videoMp4": "./showcase/collector-tycoon.mp4",
     "poster": "./showcase/collector-tycoon-poster.jpg",
     "telemetry": {
-      "costUsd": 0.01611,
-      "tokens": 59914,
-      "turns": 9,
-      "messages": 10,
-      "durationSec": 81.1
+      "costUsd": 0.29188,
+      "tokens": 797925,
+      "turns": 89,
+      "messages": 42,
+      "durationSec": 360.5,
+      "scultaModels": 7
     }
   }
 ]

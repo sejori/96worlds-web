@@ -60,7 +60,7 @@ export function initShowcaseCarousel(): {
     if (telemetryEl) {
       const t = item.telemetry;
       if (t && typeof t.costUsd === 'number') {
-        const parts = ['7 AI Agents'];
+        const parts = ['9 AI Agents'];
         if (t.scultaModels) parts.push(`${t.scultaModels} Sculta 3D`);
         if (t.turns) parts.push(`${t.turns} turns`);
         if (t.messages) parts.push(`${t.messages} msgs`);
@@ -68,7 +68,7 @@ export function initShowcaseCarousel(): {
         if (t.durationSec) parts.push(`${Math.round(t.durationSec)}s`);
         telemetryEl.textContent = parts.join(' · ');
       } else {
-        telemetryEl.textContent = '7 AI Agents · Sculta 3D · Actualised Core v0.1.4 · Live Controls';
+        telemetryEl.textContent = '9 AI Agents · Sculta 3D · Animated VFX & Menus · Live Controls';
       }
     }
 

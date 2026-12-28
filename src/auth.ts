@@ -4,6 +4,7 @@ export interface UserProfile {
   name: string;
   picture?: string;
   credits_remaining: number;
+  is_admin?: boolean;
 }
 
 export interface AuthState {
@@ -182,6 +183,41 @@ export class AuthService {
     if (this.state.user) {
       this.state.user.credits_remaining = credits;
       this.notify();
+    }
+  }
+
+  public async giftCredits(
+    targetEmail: string,
+    amount: number,
+    reason: string = 'Admin credit grant'
+  ): Promise<{ ok: boolean; new_balance?: number; error?: string }> {
+    if (!this.state.token) return { ok: false, error: 'Not signed in' };
+    try {
+      const res = await fetch(`${this.apiBase}/api/admin/credits/gift`, {
+        method: 'POST',
+        headers: this.getAuthHeaders(),
+        body: JSON.stringify({ target_email: targetEmail, amount, reason }),
+      });
+      const data = (await res.json()) as { new_balance?: number; error?: string };
+      if (!res.ok) return { ok: false, error: data.error || `HTTP ${res.status}` };
+      await this.refreshUser();
+      return { ok: true, new_balance: data.new_balance };
+    } catch (e) {
+      return { ok: false, error: String(e) };
+    }
+  }
+
+  public async listAdminUsers(): Promise<Array<{ key: string; credits_remaining: number }>> {
+    if (!this.state.token) return [];
+    try {
+      const res = await fetch(`${this.apiBase}/api/admin/users`, {
+        headers: this.getAuthHeaders(),
+      });
+      if (!res.ok) return [];
+      const data = (await res.json()) as { users?: Array<{ key: string; credits_remaining: number }> };
+      return data.users || [];
+    } catch {
+      return [];
     }
   }
 
