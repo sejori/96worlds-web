@@ -30,7 +30,7 @@ interface PublicRoomCard {
   poster?: string;
   activePlayers: number;
   maxPlayers: number;
-  meta: string;
+  chips: string[];
   isLiveBackend?: boolean;
 }
 
@@ -54,28 +54,33 @@ function renderCards(): void {
   const grid = el<HTMLElement>('showcase-rooms-grid');
   if (!grid) return;
 
-  grid.innerHTML = renderedRooms
+  const cardsHtml = renderedRooms
     .map((room, idx) => {
       const videoHtml = room.videoMp4
-        ? `<video class="showcase-card-video" controls muted loop playsinline preload="metadata"${room.poster ? ` poster="${escapeHtml(room.poster)}"` : ''}>
+        ? `<video class="showcase-card-video" muted loop playsinline preload="none"${room.poster ? ` poster="${escapeHtml(room.poster)}"` : ''}>
             ${room.videoWebm ? `<source src="${escapeHtml(room.videoWebm)}" type="video/webm" />` : ''}
             <source src="${escapeHtml(room.videoMp4)}" type="video/mp4" />
-          </video>`
+          </video>
+          <button type="button" class="video-play-trigger" data-play-video aria-label="Play ${escapeHtml(room.title)} preview video">
+            <span aria-hidden="true">▶</span> Play Preview
+          </button>`
         : `<div class="showcase-card-placeholder">
             <span class="studio-badge">Live Room</span>
             <strong>${escapeHtml(room.roomCode)}</strong>
           </div>`;
 
       const secondaryBtn = signedIn
-        ? `<a href="./worlds.html?prompt=${encodeURIComponent(room.prompt)}" class="btn btn-ghost btn-sm">Create similar world</a>`
-        : `<button type="button" class="btn btn-ghost btn-sm" data-login-create>Login to create a room</button>`;
+        ? `<a href="./worlds.html?prompt=${encodeURIComponent(room.prompt)}" class="btn btn-ghost btn-sm">Remix World</a>`
+        : `<button type="button" class="btn btn-ghost btn-sm" data-login-create>Remix</button>`;
+
+      const dotClass = room.activePlayers > 0 ? 'live-dot' : 'live-dot live-dot-idle';
 
       return `
         <article class="card showcase-room-card" data-room-code="${escapeHtml(room.roomCode)}">
           <div class="showcase-card-media">
             ${videoHtml}
             <span class="showcase-card-badge">${escapeHtml(room.badge)}</span>
-            <span class="showcase-card-players">${room.activePlayers}/${room.maxPlayers} online</span>
+            <span class="showcase-card-players"><span class="${dotClass}" aria-hidden="true"></span>${room.activePlayers}/${room.maxPlayers} online</span>
           </div>
           <div class="showcase-card-body">
             <div class="showcase-card-head">
@@ -85,9 +90,11 @@ function renderCards(): void {
             <blockquote class="showcase-card-prompt">
               <p>${escapeHtml(room.prompt)}</p>
             </blockquote>
-            <p class="showcase-card-meta">${escapeHtml(room.meta)}</p>
+            <div class="showcase-telemetry-row" aria-label="World build telemetry">
+              ${room.chips.map((c) => `<span class="telemetry-chip">${escapeHtml(c)}</span>`).join('')}
+            </div>
             <div class="showcase-card-actions">
-              <a href="./play.html?room=${encodeURIComponent(room.roomCode)}" class="btn btn-cta btn-sm">Join Room</a>
+              <a href="./play.html?room=${encodeURIComponent(room.roomCode)}" class="btn btn-cta btn-sm showcase-primary-action">Join Room</a>
               <button type="button" class="btn btn-ghost btn-sm" data-copy-idx="${idx}">Copy Prompt</button>
               ${secondaryBtn}
             </div>
@@ -96,6 +103,33 @@ function renderCards(): void {
       `;
     })
     .join('');
+
+  const inviteAction = signedIn
+    ? `<a href="./worlds.html" class="btn btn-primary btn-sm">Open World Loom →</a>`
+    : `<button type="button" class="btn btn-primary btn-sm" data-login-create>Login to build a world</button>`;
+
+  const inviteCardHtml = `
+    <aside class="card showcase-invite-card" aria-label="Build your own world">
+      <div class="showcase-invite-icon" aria-hidden="true">∞</div>
+      <h2>Loop your own world into existence</h2>
+      <p class="studio-muted">
+        Have a game idea that isn't here yet? Describe the genre, setting, and rules in plain English — our 9-agent studio builds the 3D realm and records a preview clip automatically.
+      </p>
+      ${inviteAction}
+    </aside>
+  `;
+
+  grid.innerHTML = cardsHtml + inviteCardHtml;
+
+  grid.querySelectorAll<HTMLButtonElement>('[data-play-video]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const video = btn.parentElement?.querySelector<HTMLVideoElement>('video');
+      if (!video) return;
+      video.controls = true;
+      btn.classList.add('is-playing');
+      video.play().catch(() => {});
+    });
+  });
 
   grid.querySelectorAll<HTMLButtonElement>('[data-login-create]').forEach((btn) => {
     btn.addEventListener('click', () => openAccountMenu());
@@ -128,9 +162,14 @@ async function loadPublicRooms(): Promise<void> {
     poster: s.poster,
     activePlayers: 0,
     maxPlayers: 8,
-    meta: s.telemetry
-      ? `9 AI Agents · ${s.telemetry.scultaModels ?? 0} 3D Assets · ${s.telemetry.turns ?? 0} turns · $${(s.telemetry.costUsd ?? 0).toFixed(2)}`
-      : 'Featured Lemony Land public room',
+    chips: s.telemetry
+      ? [
+          '9 Agents',
+          `${s.telemetry.scultaModels ?? 0} 3D Assets`,
+          `${s.telemetry.turns ?? 0} turns`,
+          `$${(s.telemetry.costUsd ?? 0).toFixed(2)}`,
+        ]
+      : ['Featured Public Room'],
   }));
 
   const liveByCode = new Map<string, PublicRoomCard>();
@@ -164,7 +203,7 @@ async function loadPublicRooms(): Promise<void> {
           poster: resolveMediaUrl(w.poster_url),
           activePlayers: w.active_players ?? 0,
           maxPlayers: w.max_players ?? 8,
-          meta: `Live room · ${w.cartridge_id || 'custom'}`,
+          chips: ['Live Room', w.cartridge_id || 'custom'],
           isLiveBackend: true,
         });
       }

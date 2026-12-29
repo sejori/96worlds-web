@@ -15,7 +15,7 @@
     <title>Guide — Build Your Own World on Lemony Land</title>
     <meta
       name="description"
-      content="Learn how to prompt worlds, watch generated preview videos, share and rotate room codes, and send follow-up prompts on Lemony Land (檸地)."
+      content="Learn how to prompt worlds, watch generated preview videos, share and rotate room codes, and send follow-up prompts on Lemony Land (檸地 · ∞)."
     />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
@@ -32,69 +32,105 @@
         <div class="container">
           <div class="app-section-head">
             <div>
-              <p class="eyebrow">Creator Guide</p>
+              <p class="eyebrow"><span class="eyebrow-infinity" aria-hidden="true">∞</span> Creator Guide</p>
               <h1 class="app-page-title">Learn how to build your own world</h1>
               <p class="studio-muted">
-                From a single prompt to a playable multiplayer room with a generated preview video — here is how Lemony Land works.
+                From a single sentence to a playable multiplayer room with an automated preview clip — here is how the Lemony Land loop works.
               </p>
             </div>
             <button type="button" id="btn-guide-login" class="btn btn-cta btn-sm">Log In to Start</button>
           </div>
 
           <div class="guide-grid">
-            <article class="card studio-panel">
-              <span class="kanji-badge kanji-red" aria-hidden="true">檸</span>
+            <article class="card studio-panel guide-step-card">
+              <div class="guide-step-top">
+                <span class="kanji-badge kanji-lemon" aria-hidden="true">檸</span>
+                <span class="guide-step-num">Step 01 · Prompt</span>
+              </div>
               <h2>1. Write a clear prompt</h2>
               <p class="studio-muted">
-                Name the <strong>genre</strong>, <strong>setting</strong>, <strong>core mechanic</strong>, and <strong>what friends do together</strong>. Our 9-agent studio chooses the camera, lighting tone, streaming terrain, and bespoke 3D hero automatically.
+                Name the <strong>genre</strong>, <strong>setting</strong>, <strong>core mechanic</strong>, and <strong>what friends do together</strong>. Our 9-agent studio selects the camera, lighting mood, streaming terrain, and bespoke 3D hero automatically.
               </p>
               <blockquote class="showcase-card-prompt">
                 <p>Procedurally generated cubic voxel world where my friends and I can mine, harvest and build to defend myself from monsters at night</p>
               </blockquote>
             </article>
 
-            <article class="card studio-panel">
-              <span class="kanji-badge kanji-blue" aria-hidden="true">映</span>
+            <article class="card studio-panel guide-step-card">
+              <div class="guide-step-top">
+                <span class="kanji-badge kanji-blue" aria-hidden="true">映</span>
+                <span class="guide-step-num">Step 02 · Preview</span>
+              </div>
               <h2>2. Watch your preview video</h2>
               <p class="studio-muted">
-                Every newly built world captures an automated gameplay preview clip before you create or share a room. Review the terrain, atmosphere, and action directly on <strong>My Worlds</strong>.
+                Every newly built world captures an automated gameplay preview clip before you invite friends. Review the terrain, atmosphere, and action directly on <strong>My Worlds</strong>.
               </p>
+              <div class="guide-example-box">
+                <strong>Tip:</strong> Want to see real outputs first? Browse 5 recorded builds in the <a href="./showcase.html">Public Showcase →</a>
+              </div>
             </article>
 
-            <article class="card studio-panel">
-              <span class="kanji-badge kanji-red" aria-hidden="true">地</span>
+            <article class="card studio-panel guide-step-card">
+              <div class="guide-step-top">
+                <span class="kanji-badge kanji-lemon" aria-hidden="true">地</span>
+                <span class="guide-step-num">Step 03 · Share</span>
+              </div>
               <h2>3. Share &amp; rotate room codes</h2>
               <p class="studio-muted">
-                Every world gets a short room code (like <code>LMN-4F2A</code>). Friends can enter it on the homepage or open your invite link without signing in. Need a fresh lobby? Hit <strong>Rotate Code</strong> on <strong>My Worlds</strong> to invalidate old links instantly.
+                Every world gets a short room code like <code class="studio-room-code">LMN-4F2A</code>. Friends enter it on the homepage or open your invite link without signing in.
               </p>
+              <div class="guide-example-box">
+                Need a fresh private lobby? Click <strong>Rotate Code</strong> on <strong>My Worlds</strong> to invalidate previous invite links instantly.
+              </div>
             </article>
 
-            <article class="card studio-panel">
-              <span class="kanji-badge kanji-blue" aria-hidden="true">改</span>
+            <article class="card studio-panel guide-step-card">
+              <div class="guide-step-top">
+                <span class="kanji-badge kanji-blue" aria-hidden="true">改</span>
+                <span class="guide-step-num">Step 04 · Loop ∞</span>
+              </div>
               <h2>4. Iterate with follow-up prompts</h2>
               <p class="studio-muted">
-                Use the follow-up prompt bar on any owned world card in <strong>My Worlds</strong> to queue adjustments and expansions — new biomes, landmarks, hazards, or quests — for future world builds.
+                Use the follow-up prompt bar on any owned world card in <strong>My Worlds</strong> to queue adjustments and expansions — new biomes, landmarks, hazards, or quests.
               </p>
+              <div class="guide-example-box">
+                <strong>Example follow-up:</strong> “Add glowing lantern towers along the cliff ridge and a boss portal at midnight.”
+              </div>
             </article>
           </div>
 
-          <div class="card studio-panel guide-controls-card">
+          <div class="card studio-panel">
             <h2>Controls: Touch vs. Mouse &amp; Keyboard</h2>
+            <p class="studio-muted">The Web Player automatically detects your device so controls feel natural from the first second.</p>
             <div class="guide-two-col">
-              <div>
+              <div class="guide-control-box">
                 <h3>On Phones &amp; Tablets</h3>
-                <p class="studio-muted">Virtual thumbstick on the left to move, and multi-touch <strong>ATTACK</strong>, <strong>JUMP</strong>, <strong>USE</strong>, and <strong>PAUSE</strong> buttons on the right appear automatically.</p>
+                <p class="studio-muted">A virtual thumbstick on the left steers movement while multi-touch action buttons appear on the right automatically.</p>
+                <div class="keycap-row">
+                  <kbd>Thumbstick</kbd>
+                  <kbd>ATTACK</kbd>
+                  <kbd>JUMP</kbd>
+                  <kbd>USE</kbd>
+                  <kbd>PAUSE</kbd>
+                </div>
               </div>
-              <div>
+              <div class="guide-control-box">
                 <h3>On Desktop (Mouse &amp; Keyboard)</h3>
-                <p class="studio-muted">Touch controls stay tucked away automatically. Move with <strong>WASD / Arrow Keys</strong>, aim with the <strong>Mouse</strong>, <strong>Click</strong> to attack, <strong>Space</strong> to jump, <strong>E</strong> to use, and <strong>Esc</strong> to pause. You can still toggle touch controls anytime.</p>
+                <p class="studio-muted">Touch overlays stay tucked away automatically, though you can toggle them anytime from the top bar.</p>
+                <div class="keycap-row">
+                  <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move
+                  <kbd>Click</kbd> Attack
+                  <kbd>Space</kbd> Jump
+                  <kbd>E</kbd> Use
+                  <kbd>Esc</kbd> Pause
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="card studio-panel guide-download-card">
+          <div class="card studio-panel">
             <h2>Optional Desktop Launcher</h2>
-            <p class="studio-muted">Want native Godot 4.7 desktop performance? Grab the launcher or just keep playing straight in your browser.</p>
+            <p class="studio-muted">Want native Godot 4.7 desktop performance? Grab the launcher below — or keep playing straight in your browser.</p>
             <div class="guide-download-actions">
               <a class="btn btn-ghost btn-sm" href="%VITE_LAUNCHER_RELEASES_URL%/96WorldsLauncher-win64.exe" download>Windows (.exe)</a>
               <a class="btn btn-ghost btn-sm" href="%VITE_LAUNCHER_RELEASES_URL%/96WorldsLauncher-macOS.dmg" download>macOS (.dmg)</a>

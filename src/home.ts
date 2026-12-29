@@ -1,6 +1,7 @@
 import { authService, type AuthState } from './auth';
 import {
   DEMO_PROMPT_PLACEHOLDER,
+  ZEST_PROMPT_PRESETS,
   escapeHtml,
   initAppShell,
   openAccountMenu,
@@ -30,6 +31,29 @@ function updateCreateButton(state: AuthState): void {
   const btn = el<HTMLButtonElement>('btn-home-create');
   if (!btn) return;
   btn.textContent = state.isAuthenticated ? 'Create a room' : 'Login to create a room';
+}
+
+function renderZestChips(promptInput: HTMLTextAreaElement | null): void {
+  const host = el<HTMLElement>('home-zest-chips');
+  if (!host || !promptInput) return;
+
+  host.innerHTML = `
+    <span class="prompt-zest-label">Zest a prompt:</span>
+    ${ZEST_PROMPT_PRESETS.map(
+      (preset, idx) =>
+        `<button type="button" class="zest-chip" data-zest-idx="${idx}">${escapeHtml(preset.label)}</button>`,
+    ).join('')}
+  `;
+
+  host.querySelectorAll<HTMLButtonElement>('[data-zest-idx]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.zestIdx);
+      const preset = ZEST_PROMPT_PRESETS[idx];
+      if (!preset) return;
+      promptInput.value = preset.prompt;
+      promptInput.focus();
+    });
+  });
 }
 
 function renderFeaturedRooms(): void {
@@ -67,8 +91,8 @@ function initHome(): void {
   if (promptInput) {
     promptInput.placeholder = DEMO_PROMPT_PLACEHOLDER;
   }
+  renderZestChips(promptInput);
 
-  // Join Room Code -> straight to Web Player
   el<HTMLFormElement>('home-join-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const raw = el<HTMLInputElement>('home-room-code')?.value || '';
@@ -80,7 +104,6 @@ function initHome(): void {
     window.location.href = `./play.html?room=${encodeURIComponent(code)}`;
   });
 
-  // Create Room -> if signed out open Account Menu login, else navigate to My Worlds with prompt
   el<HTMLFormElement>('home-create-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     if (!authService.isAuthenticated) {

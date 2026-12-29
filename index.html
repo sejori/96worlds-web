@@ -15,7 +15,7 @@
     <title>Lemony Land — Create a world. Share a room code. Play together.</title>
     <meta
       name="description"
-      content="Lemony Land (檸地) lets you join multiplayer rooms instantly in your browser or turn a single prompt into a playable 3D world with a preview video."
+      content="Lemony Land (檸地 · ∞) lets you join multiplayer rooms instantly in your browser or turn a single prompt into a playable 3D world with a preview video."
     />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
@@ -31,27 +31,78 @@
       <section class="app-hero-section">
         <div class="container">
           <div class="app-hero-header">
-            <p class="eyebrow">AI-native multiplayer game studio</p>
-            <h1 class="app-hero-title">
-              <span class="hero-line">Create a world.</span>
-              <span class="hero-line hero-line-red">Write the rules.</span>
-              <span class="hero-line hero-line-blue">Bring your friends!</span>
-            </h1>
-            <p class="app-hero-lead">
-              Enter a room code to play straight in your browser — with touch controls on mobile or mouse and keyboard on desktop.
-            </p>
-            <div class="hanko hanko-hero" role="img" aria-label="檸地 — Lemony Land">
-              <span aria-hidden="true">檸地</span>
+            <div class="app-hero-copy">
+              <p class="eyebrow">
+                <span class="eyebrow-infinity" aria-hidden="true">∞</span>
+                AI-native multiplayer game studio
+              </p>
+              <h1 class="app-hero-title">
+                <span class="hero-line">Create a world.</span>
+                <span class="hero-line hero-line-citrus">Write the rules.</span>
+                <span class="hero-line hero-line-infinity">Bring your friends!</span>
+              </h1>
+              <p class="app-hero-lead">
+                Enter a room code to play straight in your browser — with automatic touch controls on mobile or mouse and keyboard on desktop.
+              </p>
             </div>
+
+            <aside class="hero-emblem-card" aria-label="Lemony Land Lemniscate emblem">
+              <svg class="hero-lemniscate-svg" viewBox="0 0 220 104" role="img" aria-label="Lemniscate infinite worlds portal">
+                <path
+                  d="M58 20 C30 20 14 35 14 52 C14 69 30 84 58 84 C88 84 102 64 110 52 C118 40 132 20 162 20 C190 20 206 35 206 52 C206 69 190 84 162 84 C132 84 118 64 110 52 C102 40 88 20 58 20 Z"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="14"
+                  stroke-linecap="round"
+                  opacity="0.92"
+                />
+                <path
+                  d="M110 52 C102 40 88 20 58 20 C30 20 14 35 14 52 C14 69 30 84 58 84 C88 84 102 64 110 52"
+                  fill="none"
+                  stroke="#ffce1c"
+                  stroke-width="8"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M110 52 C118 40 132 20 162 20 C190 20 206 35 206 52 C206 69 190 84 162 84 C132 84 118 64 110 52"
+                  fill="none"
+                  stroke="#1d4aff"
+                  stroke-width="8"
+                  stroke-linecap="round"
+                />
+                <path
+                  class="lemniscate-dash"
+                  d="M58 20 C30 20 14 35 14 52 C14 69 30 84 58 84 C88 84 102 64 110 52 C118 40 132 20 162 20 C190 20 206 35 206 52 C206 69 190 84 162 84 C132 84 118 64 110 52 C102 40 88 20 58 20 Z"
+                  fill="none"
+                  stroke="#f54e00"
+                  stroke-width="4"
+                  stroke-linecap="round"
+                />
+                <circle cx="58" cy="52" r="9" fill="#ffce1c" stroke="#151515" stroke-width="2.5" />
+                <circle cx="162" cy="52" r="9" fill="#f54e00" stroke="#151515" stroke-width="2.5" />
+              </svg>
+              <div class="hero-emblem-meta">
+                <div class="hero-emblem-caption">
+                  <strong>Lemniscate Loops</strong>
+                  <span>Prompt · Preview · Play</span>
+                </div>
+                <div class="hanko hanko-seal-lg" role="img" aria-label="檸地 — Lemony Land">
+                  <span aria-hidden="true">檸地</span>
+                </div>
+              </div>
+            </aside>
           </div>
 
           <div class="home-app-grid">
             <!-- Join Room Code Card -->
             <section class="card app-action-card app-card-blue" aria-labelledby="home-join-heading">
-              <div class="app-card-kicker">Instant Play · No login required</div>
+              <div class="app-card-head-row">
+                <span class="app-card-kicker">Instant Play · No login required</span>
+                <span class="studio-badge studio-badge-online">Live Web Player</span>
+              </div>
               <h2 id="home-join-heading">Join a Room</h2>
               <p class="studio-muted">
-                Type a friend's room code or jump into a public showcase world.
+                Type a friend's room code or jump straight into one of our live public showcase worlds.
               </p>
               <form id="home-join-form" class="home-join-form">
                 <label class="visually-hidden" for="home-room-code">Room code</label>
@@ -59,7 +110,7 @@
                   id="home-room-code"
                   type="text"
                   class="studio-input home-code-input"
-                  placeholder="Enter room code (e.g. PUB-VOXEL)"
+                  placeholder="Room code (e.g. PUB-VOXEL)"
                   maxlength="32"
                   autocomplete="off"
                   required
@@ -67,19 +118,36 @@
                 <button type="submit" id="btn-home-join" class="btn btn-primary btn-lg">Join Room</button>
               </form>
               <div class="home-quick-codes">
-                <span class="studio-muted">Try:</span>
+                <span class="studio-muted">Try a room:</span>
                 <a href="./play.html?room=PUB-VOXEL" class="room-pill-link">PUB-VOXEL</a>
                 <a href="./play.html?room=PUB-RACE" class="room-pill-link">PUB-RACE</a>
                 <a href="./play.html?room=PUB-DOCK7" class="room-pill-link">PUB-DOCK7</a>
               </div>
+              <div class="join-perks-strip" aria-label="Web player highlights">
+                <div class="join-perk">
+                  <strong>Smart Input</strong>
+                  <span>Touch on mobile, M&amp;K on desktop</span>
+                </div>
+                <div class="join-perk">
+                  <strong>8-Player Sync</strong>
+                  <span>Real-time WebSocket rooms</span>
+                </div>
+                <div class="join-perk">
+                  <strong>Zero Install</strong>
+                  <span>Share a link and jump right in</span>
+                </div>
+              </div>
             </section>
 
             <!-- Create World Card -->
-            <section class="card app-action-card app-card-red" aria-labelledby="home-create-heading">
-              <div class="app-card-kicker">9-Agent Studio · Preview video included</div>
+            <section class="card app-action-card app-card-lemon" aria-labelledby="home-create-heading">
+              <div class="app-card-head-row">
+                <span class="app-card-kicker">9-Agent Studio · Preview video included</span>
+                <span class="studio-badge studio-badge-credits">∞ World Loom</span>
+              </div>
               <h2 id="home-create-heading">Build a World</h2>
               <p class="studio-muted">
-                Describe your game in plain English. Every new world renders a showcase video before you open the room.
+                Describe your game in plain English. Every new world renders a gameplay showcase video before you open the room.
               </p>
               <form id="home-create-form" class="home-create-form">
                 <label class="visually-hidden" for="home-prompt-input">World prompt</label>
@@ -89,6 +157,7 @@
                   rows="3"
                   placeholder="Procedurally generated cubic voxel world where my friends and I can mine, harvest and build..."
                 ></textarea>
+                <div id="home-zest-chips" class="prompt-zest-bar" aria-label="Prompt inspiration presets"></div>
                 <button type="submit" id="btn-home-create" class="btn btn-cta btn-lg">Login to create a room</button>
               </form>
               <a href="./guide.html" id="link-learn-build" class="home-guide-link">
@@ -99,13 +168,14 @@
         </div>
       </section>
 
-      <!-- Compact Featured Public Rooms -->
+      <!-- Featured Public Rooms -->
       <section class="app-section">
         <div class="container">
           <div class="app-section-head">
             <div>
+              <p class="eyebrow"><span class="eyebrow-infinity" aria-hidden="true">∞</span> Ready to Play</p>
               <h2>Featured Public Rooms</h2>
-              <p class="studio-muted">Watch the generated video and join straight into any live sample room.</p>
+              <p class="studio-muted">Watch the generated gameplay clip and step straight into any live sample room.</p>
             </div>
             <a href="./showcase.html" class="btn btn-ghost btn-sm">View all public rooms →</a>
           </div>

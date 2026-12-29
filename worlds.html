@@ -32,18 +32,24 @@
         <div class="container">
           <div class="app-section-head">
             <div>
-              <p class="eyebrow">Creator Studio</p>
+              <p class="eyebrow"><span class="eyebrow-infinity" aria-hidden="true">∞</span> Creator Studio</p>
               <h1 class="app-page-title">My Worlds</h1>
               <p class="studio-muted">
-                Build a new world with a preview video, rotate shareable room codes anytime, and queue follow-up prompts to adjust or expand your worlds.
+                Sketch a new world with a preview video, rotate shareable room codes anytime, and loop follow-up prompts to expand your creations.
               </p>
             </div>
             <button type="button" id="btn-refresh-my-worlds" class="btn btn-ghost btn-sm">Refresh</button>
           </div>
 
-          <!-- Composer -->
+          <!-- World Loom Composer -->
           <div class="card studio-panel app-composer-card">
-            <h2>Create a New World</h2>
+            <div class="composer-header-row">
+              <h2>Create a New World</h2>
+              <span class="studio-badge studio-badge-credits">3 Credits · Video Preview</span>
+            </div>
+            <p class="studio-muted">
+              Describe the genre, setting, and what friends do together. Pick a starter chip below or write your own.
+            </p>
             <form id="world-gen-form" class="studio-stack-form">
               <label class="studio-field">
                 <span>Describe your world</span>
@@ -55,24 +61,46 @@
                   required
                 ></textarea>
               </label>
+              <div id="worlds-zest-chips" class="prompt-zest-bar" aria-label="Prompt inspiration presets"></div>
               <div class="app-composer-footer">
                 <button type="submit" id="btn-generate-world" class="btn btn-cta btn-lg">Login to create a room</button>
                 <a href="./guide.html" class="home-guide-link">Learn how to build your own world →</a>
               </div>
             </form>
+
+            <!-- Lemniscate Build Progress Panel (shown while building) -->
+            <div id="build-progress-panel" class="build-progress-panel" hidden aria-live="polite">
+              <div class="build-progress-head">
+                <span id="build-progress-label">∞ Spinning up 9-agent world loom…</span>
+                <span class="studio-badge" id="build-progress-pct">25%</span>
+              </div>
+              <div class="grommet-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25" id="build-meter">
+                <div class="grommet-meter-fill" id="build-meter-fill"></div>
+              </div>
+              <div class="build-stages">
+                <div class="build-stage is-active" data-stage="0">1. Lore &amp; Rules</div>
+                <div class="build-stage" data-stage="1">2. 3D Terrain</div>
+                <div class="build-stage" data-stage="2">3. Preview Clip</div>
+                <div class="build-stage" data-stage="3">4. Portal Ready</div>
+              </div>
+            </div>
+
             <p class="studio-feedback" id="gen-status-output" role="status"></p>
           </div>
 
           <!-- Immediate Generated Preview Card (shown after build finishes) -->
           <div id="generated-preview-card" class="card world-manage-card generated-preview-card" hidden></div>
 
-          <!-- Signed-Out Gate -->
+          <!-- Signed-Out Shelf -->
           <div id="worlds-signed-out-gate" class="card studio-panel worlds-gate-card">
-            <h2>Sign in to see your worlds</h2>
-            <p class="studio-muted">
-              Log in from the top-right account menu to view the worlds you own, rotate room codes, and queue follow-up prompts.
-            </p>
-            <button type="button" id="btn-worlds-gate-login" class="btn btn-cta">Login to create a room</button>
+            <div class="worlds-gate-copy">
+              <p class="eyebrow"><span class="eyebrow-infinity" aria-hidden="true">∞</span> Your Saved Realms</p>
+              <h2>Sign in to unlock your world shelf</h2>
+              <p class="studio-muted">
+                Once signed in, every world you craft lives here with its generated preview video, one-click room code rotation, and follow-up prompt queue.
+              </p>
+            </div>
+            <button type="button" id="btn-worlds-gate-login" class="btn btn-primary btn-sm">Sign In with Account</button>
           </div>
 
           <!-- Authenticated User's Worlds Grid -->

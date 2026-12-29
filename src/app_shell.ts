@@ -26,6 +26,34 @@ declare global {
 export const DEMO_PROMPT_PLACEHOLDER =
   'Procedurally generated cubic voxel world where my friends and I can mine, harvest and build...';
 
+export interface ZestPromptPreset {
+  label: string;
+  prompt: string;
+}
+
+export const ZEST_PROMPT_PRESETS: ZestPromptPreset[] = [
+  {
+    label: 'Voxel Fort',
+    prompt:
+      'Procedurally generated cubic voxel world where my friends and I can mine, harvest and build to defend ourselves from monsters at night',
+  },
+  {
+    label: 'Citrus Sky Islands',
+    prompt:
+      'Sunlit floating citrus archipelago with rope bridges, glider pads, and cooperative sky-shrine puzzles for four friends',
+  },
+  {
+    label: 'Toy Car GP',
+    prompt:
+      'Playful racing sandbox where my friends and I snap together stunt tracks and race miniature turbo cars across a cozy bedroom floor',
+  },
+  {
+    label: 'Lantern Village RPG',
+    prompt:
+      'Cozy tile-based fantasy village where friends craft gear, brew potions, and explore glowing autumn forests together',
+  },
+];
+
 export function escapeHtml(text: string): string {
   return text
     .replace(/&/g, '&amp;')
@@ -53,11 +81,6 @@ export function setAccountMenuOpen(open: boolean): void {
   if (popover) popover.hidden = !open;
   if (trigger) trigger.setAttribute('aria-expanded', String(open));
   if (open) {
-    // Also close mobile nav popover if open
-    const navMenu = document.getElementById('site-menu') as (HTMLElement & { hidePopover?: () => void }) | null;
-    if (navMenu && typeof navMenu.hidePopover === 'function' && navMenu.matches(':popover-open')) {
-      navMenu.hidePopover();
-    }
     if (!gsiInitialized) {
       initGoogleSignIn().catch(() => {});
     }
@@ -77,10 +100,11 @@ function renderHeaderMarkup(activePage: string): string {
     `<a href="${href}" id="${id}"${activePage === pageKey ? ' aria-current="page"' : ''}>${label}</a>`;
 
   return `
-    <div class="container header-inner app-header-inner">
+    <div class="container app-header-inner">
       <a href="./" class="brand" aria-label="Lemony Land home">
         <span class="hanko hanko-sm" aria-hidden="true"><span>檸地</span></span>
         <span class="wordmark"><span class="wordmark-lemony">lemony</span> <span class="wordmark-land">land</span></span>
+        <span class="brand-infinity-tag" aria-hidden="true" title="Lemniscate — infinite worlds">∞</span>
       </a>
 
       <nav class="app-nav" id="app-primary-nav" aria-label="Primary">
@@ -116,7 +140,7 @@ function renderHeaderMarkup(activePage: string): string {
           <div id="account-menu-popover" class="card account-popover" role="dialog" aria-label="Account and login menu" hidden>
             <div class="account-popover-head">
               <div>
-                <p class="account-popover-kicker">Lemony Land Account</p>
+                <p class="account-popover-kicker">Lemony Land ∞ Account</p>
                 <strong id="account-popover-title">Sign in to build worlds</strong>
               </div>
               <button type="button" id="btn-close-account-menu" class="icon-btn icon-btn-sm" aria-label="Close account menu">×</button>
@@ -124,23 +148,25 @@ function renderHeaderMarkup(activePage: string): string {
 
             <div id="auth-signed-out" class="account-section">
               <p class="studio-muted account-copy">
-                Sign in with Google to generate worlds, rotate room codes, and manage credits. Joining a room code never requires login.
+                Sign in to craft new worlds, rotate room codes, and manage credits. Joining a room code never needs an account.
               </p>
-              <div id="google-signin-wrap" class="google-signin-wrap">
+              <div id="google-signin-wrap" class="google-signin-wrap" hidden>
                 <div id="google-signin-btn"></div>
                 <p id="google-oauth-status" class="studio-muted" role="status"></p>
               </div>
-              <div class="account-divider"><span>or continue with email</span></div>
-              <form id="auth-signin-form" class="account-form" aria-label="Guest or dev sign-in">
-                <label class="visually-hidden" for="auth-email-input">Email address</label>
-                <input
-                  id="auth-email-input"
-                  type="email"
-                  class="studio-input"
-                  placeholder="creator@lemonyland.gg"
-                  value="creator_guest@lemonyland.gg"
-                  required
-                />
+              <div id="google-signin-divider" class="account-divider" hidden><span>or continue with email</span></div>
+              <form id="auth-signin-form" class="account-form" aria-label="Creator sign-in">
+                <label class="studio-field" for="auth-email-input">
+                  <span>Email address</span>
+                  <input
+                    id="auth-email-input"
+                    type="email"
+                    class="studio-input"
+                    placeholder="creator@lemonyland.gg"
+                    value="creator_guest@lemonyland.gg"
+                    required
+                  />
+                </label>
                 <button type="submit" id="btn-creator-signin" class="btn btn-cta btn-sm">Sign In</button>
               </form>
             </div>
@@ -210,7 +236,7 @@ function renderFooterMarkup(): string {
         <span class="hanko hanko-sm" aria-hidden="true"><span>檸地</span></span>
         <div>
           <span class="wordmark"><span class="wordmark-lemony">lemony</span> <span class="wordmark-land">land</span></span>
-          <p>Create a world. Write the rules. Bring your friends!</p>
+          <p>Infinite playful AI worlds — inspired by the lemniscate (∞).</p>
         </div>
       </div>
       <nav class="footer-links" aria-label="Footer">
@@ -221,7 +247,7 @@ function renderFooterMarkup(): string {
         <a href="./play.html">Web Player</a>
       </nav>
       <p class="footer-meta">
-        <span>© 2026 Lemony Land</span>
+        <span>© 2026 Lemony Land (檸地 · ∞)</span>
         <span>Built with Godot Engine 4.7 and open source.</span>
       </p>
     </div>
@@ -275,6 +301,8 @@ async function renderAdminUsers(): Promise<void> {
 }
 
 async function initGoogleSignIn(): Promise<void> {
+  const wrap = el<HTMLElement>('google-signin-wrap');
+  const divider = el<HTMLElement>('google-signin-divider');
   const btnHost = el<HTMLElement>('google-signin-btn');
   const statusEl = el<HTMLElement>('google-oauth-status');
   if (!btnHost || gsiInitialized) return;
@@ -289,15 +317,18 @@ async function initGoogleSignIn(): Promise<void> {
         clientId = (cfg.google_client_id || '').trim();
       }
     } catch {
-      // Backend unreachable; fall back cleanly to email sign-in
+      // Backend unreachable; keep email sign-in clean and unobtrusive
     }
   }
 
   if (!clientId) {
-    btnHost.hidden = true;
-    if (statusEl) statusEl.textContent = 'Google OAuth ready when GOOGLE_CLIENT_ID is configured.';
+    if (wrap) wrap.hidden = true;
+    if (divider) divider.hidden = true;
     return;
   }
+
+  if (wrap) wrap.hidden = false;
+  if (divider) divider.hidden = false;
 
   const mountButton = (attemptsLeft: number): void => {
     const gsi = window.google?.accounts?.id;
@@ -305,7 +336,7 @@ async function initGoogleSignIn(): Promise<void> {
       if (attemptsLeft > 0) {
         window.setTimeout(() => mountButton(attemptsLeft - 1), 250);
       } else if (statusEl) {
-        statusEl.textContent = 'Google Sign-In unavailable; use email sign-in below.';
+        statusEl.textContent = 'Google Sign-In unavailable right now; use email sign-in below.';
       }
       return;
     }
@@ -381,7 +412,6 @@ export function initAppShell(onAuthChange?: (state: AuthState) => void): void {
 
   initThemeToggle();
 
-  // Trigger button toggles popover
   el<HTMLButtonElement>('btn-account-menu')?.addEventListener('click', (e) => {
     e.stopPropagation();
     setAccountMenuOpen(!accountPopoverOpen);
@@ -404,7 +434,6 @@ export function initAppShell(onAuthChange?: (state: AuthState) => void): void {
     }
   });
 
-  // Auth form & actions inside popover menu
   el<HTMLFormElement>('auth-signin-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const email = el<HTMLInputElement>('auth-email-input')?.value.trim() || 'creator_guest@lemonyland.gg';
@@ -449,6 +478,5 @@ export function initAppShell(onAuthChange?: (state: AuthState) => void): void {
     })
     .catch(() => {});
 
-  // Kick off Google Sign-In detection softly in the background
   initGoogleSignIn().catch(() => {});
 }

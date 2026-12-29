@@ -618,4 +618,111 @@ test.describe('Lemony Land (檸地) App Suite', () => {
       }
     }
   });
+
+  test('Desktop and mobile viewports have zero overlapping sections, zero header spill, and crisp single-line hero/badges', async ({ page }) => {
+    await page.route('**/api/auth/config', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ google_client_id: null }) }),
+    );
+    await page.route('**/api/worlds', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ worlds: [] }) }),
+    );
+
+    const viewports = [
+      { width: 1440, height: 900 },
+      { width: 834, height: 1112 },
+      { width: 390, height: 844 },
+    ];
+    const pages = ['./', './showcase.html', './worlds.html', './guide.html', './play.html?room=PUB-VOXEL'];
+
+    for (const vp of viewports) {
+      await page.setViewportSize(vp);
+      for (const target of pages) {
+        await page.goto(target);
+        const issues = await page.evaluate(() => {
+          const found: string[] = [];
+          const docW = document.documentElement.clientWidth;
+          const isVisible = (el: Element) => {
+            const cs = getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false;
+            const r = el.getBoundingClientRect();
+            return r.width > 0.5 && r.height > 0.5;
+          };
+          const overlaps = (a: DOMRect, b: DOMRect, pad = 2) =>
+            !(a.right <= b.left + pad || b.right <= a.left + pad || a.bottom <= b.top + pad || b.bottom <= a.top + pad);
+
+          const header = document.querySelector('header.site-header');
+          if (header && isVisible(header)) {
+            const hr = header.getBoundingClientRect();
+            const nav = header.querySelector('.app-nav');
+            if (nav && isVisible(nav)) {
+              const nr = nav.getBoundingClientRect();
+              if (nr.bottom > hr.bottom + 2) found.push(`header nav spilled below header (${nr.bottom} > ${hr.bottom})`);
+            }
+            const firstContent = document.querySelector('main h1, main .eyebrow');
+            if (firstContent && isVisible(firstContent)) {
+              const fr = firstContent.getBoundingClientRect();
+              if (fr.top < hr.bottom - 1) found.push(`header overlaps main content (${hr.bottom} > ${fr.top})`);
+            }
+          }
+
+          const emblem = document.querySelector('.hero-emblem-card');
+          const heroTitle = document.querySelector('.app-hero-title');
+          if (emblem && heroTitle && isVisible(emblem) && isVisible(heroTitle)) {
+            if (overlaps(emblem.getBoundingClientRect(), heroTitle.getBoundingClientRect(), 2)) {
+              found.push('hero emblem card overlaps hero title');
+            }
+          }
+
+          if (docW >= 768) {
+            document.querySelectorAll('.app-hero-title .hero-line').forEach((line) => {
+              if (isVisible(line) && line.getClientRects().length > 1) {
+                found.push(`hero line wrapped: ${line.textContent?.trim()}`);
+              }
+            });
+          }
+
+          document.querySelectorAll('.studio-badge, .studio-room-code, .room-pill-link').forEach((el) => {
+            if (isVisible(el) && el.getBoundingClientRect().height > 36) {
+              found.push(`badge wrapped or stretched: ${el.textContent?.trim()}`);
+            }
+          });
+
+          const grids = document.querySelectorAll(
+            '.home-app-grid, .home-featured-grid, .showcase-cards-grid, .my-worlds-grid, .guide-grid, .guide-two-col',
+          );
+          grids.forEach((grid) => {
+            const kids = Array.from(grid.children).filter(isVisible);
+            for (let i = 0; i < kids.length; i++) {
+              for (let j = i + 1; j < kids.length; j++) {
+                if (overlaps(kids[i].getBoundingClientRect(), kids[j].getBoundingClientRect(), 1)) {
+                  found.push(`grid overlap in .${grid.className}`);
+                }
+              }
+            }
+          });
+
+          return found;
+        });
+
+        expect(issues, `Layout issues on ${target} at ${vp.width}px: ${issues.join('; ')}`).toEqual([]);
+      }
+    }
+  });
+
+  test('Zest prompt chips populate homepage composer and Play Preview activates showcase video', async ({ page }) => {
+    await page.goto('./');
+    await page.locator('.zest-chip').first().click();
+    const val = await page.locator('#home-prompt-input').inputValue();
+    expect(val.length).toBeGreaterThan(20);
+
+    await page.route('**/api/worlds', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ worlds: [] }) }),
+    );
+    await page.goto('./showcase.html');
+    const firstCard = page.locator('.showcase-room-card').first();
+    const playTrigger = firstCard.locator('[data-play-video]');
+    await expect(playTrigger).toBeVisible();
+    await playTrigger.click();
+    await expect(firstCard.locator('video')).toHaveAttribute('controls', '');
+  });
 });

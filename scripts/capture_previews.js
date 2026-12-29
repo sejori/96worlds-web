@@ -9,20 +9,28 @@ async function capture() {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1280, height: 960 } });
 
-  await page.goto('http://127.0.0.1:5173');
-  await page.waitForTimeout(800);
+  await page.route('**/api/auth/config', (r) =>
+    r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ google_client_id: null }) }),
+  );
+  await page.route('**/api/worlds', (r) =>
+    r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ worlds: [] }) }),
+  );
 
   // 1. Light Mode Landing
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('http://127.0.0.1:5173/', { waitUntil: 'networkidle' });
+  await page.waitForTimeout(400);
   await page.screenshot({ path: join(__dirname, '../public/screenshot-home-light.png'), fullPage: false });
 
   // 2. Dark Mode Landing
   const themeBtn = page.locator('#theme-toggle');
   await themeBtn.click();
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(300);
   await page.screenshot({ path: join(__dirname, '../public/screenshot-home-dark.png'), fullPage: false });
 
-  // 3. Web Studio
-  await page.goto('http://127.0.0.1:5173/studio.html');
+  // 3. Creator Studio / My Worlds (light)
+  await themeBtn.click();
+  await page.goto('http://127.0.0.1:5173/worlds.html', { waitUntil: 'networkidle' });
   await page.waitForTimeout(400);
   await page.screenshot({ path: join(__dirname, '../public/screenshot-studio.png'), fullPage: false });
 

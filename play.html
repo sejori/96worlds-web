@@ -32,8 +32,8 @@
       <section class="app-section" id="play-join-gate">
         <div class="container">
           <div class="card studio-panel play-join-card">
-            <p class="eyebrow">Web Player</p>
-            <h1>Enter a Room Code</h1>
+            <p class="eyebrow"><span class="eyebrow-infinity" aria-hidden="true">∞</span> Web Player</p>
+            <h1 class="app-page-title">Enter a Room Code</h1>
             <p class="studio-muted">
               No login required. Touch controls appear automatically on mobile, and mouse &amp; keyboard activate on desktop.
             </p>
@@ -42,7 +42,7 @@
               <input
                 id="play-room-code-input"
                 type="text"
-                class="studio-input"
+                class="studio-input home-code-input"
                 placeholder="Room code (e.g. PUB-VOXEL)"
                 maxlength="32"
                 required
@@ -55,7 +55,7 @@
                 placeholder="Your name (optional)"
                 maxlength="24"
               />
-              <button type="submit" id="btn-play-join" class="btn btn-cta btn-sm">Join Room</button>
+              <button type="submit" id="btn-play-join" class="btn btn-primary btn-sm">Join Room</button>
             </form>
             <div class="home-quick-codes">
               <span class="studio-muted">Public rooms:</span>
@@ -74,7 +74,7 @@
         <div class="container">
           <div class="card studio-panel studio-player-card play-fullscreen-shell">
             <div class="studio-panel-header">
-              <div>
+              <div class="play-title-group">
                 <p class="eyebrow" id="player-world-meta">ROOM</p>
                 <h1 id="player-world-title" class="play-room-title">Loading world…</h1>
               </div>
@@ -109,6 +109,9 @@
                 <canvas
                   id="player-stage-canvas"
                   class="studio-stage-canvas"
+                  tabindex="0"
+                  role="application"
+                  aria-roledescription="Interactive 3D multiplayer world"
                   aria-label="Interactive Lemony Land Multiplayer World"
                 ></canvas>
                 <iframe
