@@ -57,16 +57,8 @@ test.describe('96worlds.gg Web Suite', () => {
     await expect(howSection.getByText(/Godot Engine 4/i).first()).toBeVisible();
     await expect(howSection.getByText(/Jolt Physics/i).first()).toBeVisible();
 
-    // Starter templates moved to how-it-works
-    const templates = howSection.locator('.templates');
-    await expect(templates).toBeVisible();
-    await expect(templates.getByText('Start from a template')).toBeVisible();
-    await expect(templates.getByText('Action RPG')).toBeVisible();
-    await expect(templates.getByText('Sandbox RPG')).toBeVisible();
-    await expect(templates.getByText('Voxel survival')).toBeVisible();
-    await expect(templates.getByText('4X strategy')).toBeVisible();
-    await expect(templates.getByText('Arena shooter')).toBeVisible();
-    await expect(templates.getByText('Tycoon & racer')).toBeVisible();
+    // Starter templates section removed — agents decide world architecture autonomously
+    await expect(page.locator('#templates')).toHaveCount(0);
   });
 
   test('Showcase section displays interactive template carousel with relative sources', async ({ page }) => {
@@ -311,6 +303,7 @@ test.describe('96worlds.gg Web Suite', () => {
     await expect(page).toHaveTitle(/Web Studio — 96worlds\.gg/i);
     await expect(page.getByRole('heading', { name: 'Web Studio', exact: true })).toBeVisible();
     await expect(page.locator('#world-gen-form')).toBeVisible();
+    await expect(page.locator('#gen-cartridge')).toHaveCount(0);
 
     // Sign in as admin creator and verify Admin Credit Gifting console appears
     await page.locator('#auth-email-input').fill('admin@96worlds.gg');

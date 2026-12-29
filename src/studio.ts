@@ -426,16 +426,15 @@ function initStudio(): void {
       return;
     }
     const prompt = el<HTMLTextAreaElement>('gen-prompt')?.value.trim() || '';
-    const cartridgeId = el<HTMLSelectElement>('gen-cartridge')?.value || 'template-action-rpg';
     const btn = el<HTMLButtonElement>('btn-generate-world');
     if (btn) btn.disabled = true;
-    if (out) out.textContent = 'Dispatching 9-agent studio build with live playtest & DST fuzzing…';
+    if (out) out.textContent = 'Dispatching 9-agent studio build (agents select genre, camera, tone & streaming terrain)…';
 
     try {
       const res = await fetch(`${API_BASE}/api/builds`, {
         method: 'POST',
         headers: authService.getAuthHeaders(),
-        body: JSON.stringify({ prompt, cartridge_id: cartridgeId }),
+        body: JSON.stringify({ prompt }),
       });
       const data = (await res.json()) as {
         error?: string;
