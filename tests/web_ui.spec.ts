@@ -262,6 +262,13 @@ test.describe('96worlds.gg Web Suite', () => {
         }),
       }),
     );
+    await page.route('**/api/auth/config', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ google_client_id: null, oauth_configured: false, mock_auth_enabled: true }),
+      }),
+    );
     await page.route('**/api/auth/google', (route) =>
       route.fulfill({
         status: 200,
@@ -304,6 +311,7 @@ test.describe('96worlds.gg Web Suite', () => {
     await expect(page.getByRole('heading', { name: 'Web Studio', exact: true })).toBeVisible();
     await expect(page.locator('#world-gen-form')).toBeVisible();
     await expect(page.locator('#gen-cartridge')).toHaveCount(0);
+    await expect(page.locator('#google-signin-wrap')).toBeVisible();
 
     // Sign in as admin creator and verify Admin Credit Gifting console appears
     await page.locator('#auth-email-input').fill('admin@96worlds.gg');

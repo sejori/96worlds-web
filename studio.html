@@ -22,6 +22,7 @@
     <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="stylesheet" href="./src/style.css" />
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main" data-i18n="nav.skip">Skip to content</a>
@@ -96,10 +97,14 @@
             <div id="auth-signed-out" class="studio-auth-row">
               <div class="studio-auth-copy">
                 <h2>Creator Sign-In</h2>
-                <p>Sign in with your email to generate worlds, track credits, and unlock admin gifting if listed in <code>ADMIN_EMAILS</code>.</p>
+                <p>Sign in with Google OAuth to generate worlds, track credits, and unlock admin gifting if listed in <code>ADMIN_EMAILS</code>.</p>
+                <div id="google-signin-wrap" class="google-signin-wrap">
+                  <div id="google-signin-btn"></div>
+                  <p id="google-oauth-status" class="studio-muted" role="status"></p>
+                </div>
               </div>
-              <form id="auth-signin-form" class="studio-inline-form">
-                <label class="visually-hidden" for="auth-email-input">Email address</label>
+              <form id="auth-signin-form" class="studio-inline-form" aria-label="Guest or dev sign-in">
+                <label class="visually-hidden" for="auth-email-input">Guest email address</label>
                 <input
                   id="auth-email-input"
                   type="email"

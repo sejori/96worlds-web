@@ -28,6 +28,25 @@ interface ShowcaseItem {
 
 const ENV_VARS = (import.meta as unknown as { env?: Record<string, string> }).env || {};
 const GODOT_WEB_URL = ENV_VARS.VITE_GODOT_WEB_URL || '';
+const ENV_GOOGLE_CLIENT_ID = (ENV_VARS.VITE_GOOGLE_CLIENT_ID || '').trim();
+
+interface GoogleAccountsId {
+  initialize(opts: {
+    client_id: string;
+    callback: (resp: { credential?: string }) => void;
+    auto_select?: boolean;
+  }): void;
+  renderButton(
+    parent: HTMLElement,
+    opts: { theme?: string; size?: string; text?: string; shape?: string },
+  ): void;
+}
+
+declare global {
+  interface Window {
+    google?: { accounts?: { id?: GoogleAccountsId } };
+  }
+}
 
 let currentWorlds: WorldEntry[] = [];
 let touchControlsEnabled = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
@@ -370,8 +389,69 @@ function initVirtualTouchController(): void {
   applyTouchControlsState();
 }
 
+async function initGoogleSignIn(): Promise<void> {
+  const btnHost = el<HTMLElement>('google-signin-btn');
+  const statusEl = el<HTMLElement>('google-oauth-status');
+  if (!btnHost) return;
+
+  let clientId = ENV_GOOGLE_CLIENT_ID;
+  if (!clientId) {
+    try {
+      const res = await fetch(`${API_BASE}/api/auth/config`);
+      if (res.ok) {
+        const cfg = (await res.json()) as { google_client_id?: string | null };
+        clientId = (cfg.google_client_id || '').trim();
+      }
+    } catch {
+      // Backend unreachable; fall back cleanly to guest/dev sign-in
+    }
+  }
+
+  if (!clientId) {
+    btnHost.hidden = true;
+    if (statusEl) {
+      statusEl.textContent = 'Google OAuth ready — set GOOGLE_CLIENT_ID to enable Google Sign-In.';
+    }
+    return;
+  }
+
+  const mountButton = (attemptsLeft: number): void => {
+    const gsi = window.google?.accounts?.id;
+    if (!gsi) {
+      if (attemptsLeft > 0) {
+        window.setTimeout(() => mountButton(attemptsLeft - 1), 250);
+      } else if (statusEl) {
+        statusEl.textContent = 'Google Sign-In script unavailable; use Guest Sign-In below.';
+      }
+      return;
+    }
+
+    gsi.initialize({
+      client_id: clientId,
+      callback: async ({ credential }) => {
+        if (!credential) {
+          if (statusEl) statusEl.textContent = 'Google Sign-In returned no credential.';
+          return;
+        }
+        if (statusEl) statusEl.textContent = 'Verifying Google account…';
+        const ok = await authService.loginWithGoogleCredential(credential);
+        if (statusEl) {
+          statusEl.textContent = ok ? '' : 'Google Sign-In verification failed.';
+        }
+      },
+    });
+    btnHost.hidden = false;
+    btnHost.innerHTML = '';
+    gsi.renderButton(btnHost, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'rectangular' });
+    if (statusEl) statusEl.textContent = '';
+  };
+
+  mountButton(20);
+}
+
 function initStudio(): void {
   authService.init(updateAuthUI).catch(() => {});
+  initGoogleSignIn().catch(() => {});
   checkControlPlaneHealth().catch(() => {});
   loadWorlds().catch(() => {});
   initVirtualTouchController();
