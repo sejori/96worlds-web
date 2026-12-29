@@ -162,8 +162,8 @@ function renderMyWorlds(): void {
               <code class="world-room-code" data-world-room-code="${escapeHtml(w.world_id)}">${escapeHtml(w.room_code)}</code>
             </div>
             <div class="world-room-actions">
-              <button type="button" class="btn btn-ghost btn-sm" data-rotate-world="${escapeHtml(w.world_id)}">Rotate Code</button>
-              <button type="button" class="btn btn-ghost btn-sm" data-copy-link="${escapeHtml(w.room_code)}">Copy Link</button>
+              <button type="button" class="btn btn-text btn-sm" data-rotate-world="${escapeHtml(w.world_id)}">Rotate Code</button>
+              <button type="button" class="btn btn-text btn-sm" data-copy-link="${escapeHtml(w.room_code)}">Copy Link</button>
               <a href="./play.html?room=${encodeURIComponent(w.room_code)}" class="btn btn-cta btn-sm">Join Room</a>
             </div>
           </div>
@@ -290,11 +290,7 @@ function renderGeneratedPreview(world: MyWorldRecord, costUsd: number, tokens: n
         <h3>Preview ready: ${escapeHtml(world.title)}</h3>
         <span class="studio-badge studio-badge-online">${escapeHtml(world.room_code)}</span>
       </div>
-      <div class="showcase-telemetry-row">
-        <span class="telemetry-chip">Cost $${costUsd.toFixed(4)}</span>
-        <span class="telemetry-chip">${tokens} tokens</span>
-        <span class="telemetry-chip">${turns} agent turns</span>
-      </div>
+      <p class="showcase-card-meta">Cost $${costUsd.toFixed(4)} · ${tokens} tokens · ${turns} agent turns</p>
       <div class="world-room-actions">
         <a href="./play.html?room=${encodeURIComponent(world.room_code)}" class="btn btn-cta btn-sm">Join Room</a>
         <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-preview-link">Copy Share Link</button>

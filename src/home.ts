@@ -75,7 +75,7 @@ function renderFeaturedRooms(): void {
           <p class="home-room-prompt">${escapeHtml(s.prompt)}</p>
           <div class="home-room-actions">
             <a href="./play.html?room=${encodeURIComponent(s.publicRoomCode)}" class="btn btn-cta btn-sm">Join Room</a>
-            <a href="./showcase.html" class="btn btn-ghost btn-sm">Watch Video</a>
+            <a href="./showcase.html" class="btn btn-text btn-sm">Watch Video →</a>
           </div>
         </div>
       </article>

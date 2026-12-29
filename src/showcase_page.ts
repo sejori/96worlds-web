@@ -70,10 +70,11 @@ function renderCards(): void {
           </div>`;
 
       const secondaryBtn = signedIn
-        ? `<a href="./worlds.html?prompt=${encodeURIComponent(room.prompt)}" class="btn btn-ghost btn-sm">Remix World</a>`
-        : `<button type="button" class="btn btn-ghost btn-sm" data-login-create>Remix</button>`;
+        ? `<a href="./worlds.html?prompt=${encodeURIComponent(room.prompt)}" class="btn btn-text btn-sm">Remix</a>`
+        : `<button type="button" class="btn btn-text btn-sm" data-login-create>Remix</button>`;
 
       const dotClass = room.activePlayers > 0 ? 'live-dot' : 'live-dot live-dot-idle';
+      const metaLine = room.chips.join(' · ');
 
       return `
         <article class="card showcase-room-card" data-room-code="${escapeHtml(room.roomCode)}">
@@ -90,13 +91,13 @@ function renderCards(): void {
             <blockquote class="showcase-card-prompt">
               <p>${escapeHtml(room.prompt)}</p>
             </blockquote>
-            <div class="showcase-telemetry-row" aria-label="World build telemetry">
-              ${room.chips.map((c) => `<span class="telemetry-chip">${escapeHtml(c)}</span>`).join('')}
-            </div>
+            <p class="showcase-card-meta">${escapeHtml(metaLine)}</p>
             <div class="showcase-card-actions">
-              <a href="./play.html?room=${encodeURIComponent(room.roomCode)}" class="btn btn-cta btn-sm showcase-primary-action">Join Room</a>
-              <button type="button" class="btn btn-ghost btn-sm" data-copy-idx="${idx}">Copy Prompt</button>
-              ${secondaryBtn}
+              <a href="./play.html?room=${encodeURIComponent(room.roomCode)}" class="btn btn-cta btn-sm">Join Room</a>
+              <div class="showcase-secondary-links">
+                <button type="button" class="btn btn-text btn-sm" data-copy-idx="${idx}">Copy Prompt</button>
+                ${secondaryBtn}
+              </div>
             </div>
           </div>
         </article>
@@ -109,7 +110,7 @@ function renderCards(): void {
     : `<button type="button" class="btn btn-primary btn-sm" data-login-create>Login to build a world</button>`;
 
   const inviteCardHtml = `
-    <aside class="card showcase-invite-card" aria-label="Build your own world">
+    <aside class="showcase-invite-card card" aria-label="Build your own world">
       <div class="showcase-invite-icon" aria-hidden="true">∞</div>
       <h2>Loop your own world into existence</h2>
       <p class="studio-muted">

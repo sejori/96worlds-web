@@ -104,7 +104,7 @@ function renderHeaderMarkup(activePage: string): string {
       <a href="./" class="brand" aria-label="Lemony Land home">
         <span class="hanko hanko-sm" aria-hidden="true"><span>檸地</span></span>
         <span class="wordmark"><span class="wordmark-lemony">lemony</span> <span class="wordmark-land">land</span></span>
-        <span class="brand-infinity-tag" aria-hidden="true" title="Lemniscate — infinite worlds">∞</span>
+        <span class="brand-infinity-glyph" aria-hidden="true" title="Lemniscate — infinite worlds">∞</span>
       </a>
 
       <nav class="app-nav" id="app-primary-nav" aria-label="Primary">

@@ -103,16 +103,11 @@ async function generateAssets() {
         max-width: 680px;
       }
       .emblem-card {
-        width: 280px;
-        padding: 28px;
-        background: #fdfdf8;
-        border: 3px solid #151515;
-        border-radius: 22px;
-        box-shadow: 0 7px 0 #151515;
+        width: 260px;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 16px;
+        gap: 14px;
       }
       .emblem-cap {
         font-family: 'IBM Plex Mono', monospace;
@@ -135,14 +130,13 @@ async function generateAssets() {
         gap: 14px;
       }
       .badge {
-        background: #fdfdf8;
-        border: 1.5px solid #151515;
-        border-radius: 10px;
-        padding: 8px 16px;
+        background: #fcfcf9;
+        border-radius: 999px;
+        padding: 8px 18px;
         font-size: 15px;
         font-weight: 700;
-        color: #151515;
-        box-shadow: 0 3px 0 #151515;
+        color: #181915;
+        box-shadow: 0 2px 8px rgba(24,25,21,0.06);
       }
     </style>
   </head>

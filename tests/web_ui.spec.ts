@@ -665,7 +665,7 @@ test.describe('Lemony Land (檸地) App Suite', () => {
             }
           }
 
-          const emblem = document.querySelector('.hero-emblem-card');
+          const emblem = document.querySelector('.hero-lemniscate-float, .hero-emblem-card');
           const heroTitle = document.querySelector('.app-hero-title');
           if (emblem && heroTitle && isVisible(emblem) && isVisible(heroTitle)) {
             if (overlaps(emblem.getBoundingClientRect(), heroTitle.getBoundingClientRect(), 2)) {
