@@ -1,4 +1,5 @@
 import { API_BASE, authService, type AuthState } from './auth';
+import { InteractiveBrowserClient, type WorldTheme } from './play_canvas';
 
 interface WorldEntry {
   world_id: string;
@@ -7,6 +8,7 @@ interface WorldEntry {
   cartridge_id: string;
   pck_url?: string;
   ws_url?: string;
+  ws_path?: string;
   active_players?: number;
   max_players?: number;
   status?: string;
@@ -14,6 +16,7 @@ interface WorldEntry {
   videoMp4?: string;
   poster?: string;
   badge?: string;
+  theme?: WorldTheme;
 }
 
 interface ShowcaseItem {
@@ -49,10 +52,16 @@ declare global {
 }
 
 let currentWorlds: WorldEntry[] = [];
-let touchControlsEnabled = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+let touchControlsEnabled =
+  typeof window !== 'undefined' &&
+  (window.matchMedia('(pointer: coarse)').matches ||
+    (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) ||
+    'ontouchstart' in window);
 let activeWorld: WorldEntry | null = null;
+let activeClient: InteractiveBrowserClient | null = null;
 let stickVector = { x: 0, y: 0 };
 let lastAction = 'idle';
+let currentAuthEmail = '';
 
 function el<T extends HTMLElement>(id: string): T | null {
   return document.getElementById(id) as T | null;
@@ -64,6 +73,53 @@ function escapeHtml(text: string): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function resolvePlayerDisplayName(): string {
+  const nameInput = el<HTMLInputElement>('player-name-input')?.value.trim();
+  if (nameInput) return nameInput.slice(0, 24);
+  if (currentAuthEmail) {
+    const prefix = currentAuthEmail.split('@')[0]?.trim();
+    if (prefix) return prefix.slice(0, 24);
+  }
+  try {
+    const saved = localStorage.getItem('96worlds_player_name');
+    if (saved && saved.trim()) return saved.trim().slice(0, 24);
+    const generated = `Player-${Math.floor(100 + Math.random() * 900)}`;
+    localStorage.setItem('96worlds_player_name', generated);
+    return generated;
+  } catch {
+    return `Player-${Math.floor(100 + Math.random() * 900)}`;
+  }
+}
+
+function resolveWsUrl(world: WorldEntry): string {
+  if (world.ws_url && /^wss?:\/\//i.test(world.ws_url)) {
+    return world.ws_url;
+  }
+  const baseOrigin = /^https?:\/\//i.test(API_BASE) ? API_BASE : window.location.origin;
+  const wsBase = baseOrigin.replace(/^https:\/\//i, 'wss://').replace(/^http:\/\//i, 'ws://').replace(/\/+$/, '');
+  const path = world.ws_path || `/ws/worlds/${encodeURIComponent(world.room_code)}`;
+  return `${wsBase}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
+function buildShareUrl(roomCode: string): string {
+  const url = new URL(window.location.href);
+  url.searchParams.set('room', roomCode);
+  url.hash = '';
+  return url.toString();
+}
+
+function clearRoomParamFromUrl(): void {
+  try {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('room')) {
+      url.searchParams.delete('room');
+      window.history.replaceState(null, '', url.toString());
+    }
+  } catch {
+    // ignore history errors
+  }
 }
 
 function updateReadout(): void {
@@ -94,57 +150,159 @@ function applyTouchControlsState(): void {
   sendToGodotIframe({ type: 'playableSetTouchControls', enabled: touchControlsEnabled });
 }
 
+function destroyActiveClient(): void {
+  if (activeClient) {
+    activeClient.destroy();
+    activeClient = null;
+  }
+}
+
 function openWorldPlayer(world: WorldEntry): void {
+  destroyActiveClient();
   activeWorld = world;
+  lastAction = 'idle';
+  stickVector = { x: 0, y: 0 };
+
   const section = el<HTMLElement>('player-stage-section');
   const titleEl = el<HTMLElement>('player-world-title');
   const metaEl = el<HTMLElement>('player-world-meta');
   const wsEl = el<HTMLElement>('player-ws-status');
-  const video = el<HTMLVideoElement>('player-stage-video');
+  const countBadge = el<HTMLElement>('player-count-badge');
+  const shareUrlInput = el<HTMLInputElement>('player-share-url');
+  const shareFeedback = el<HTMLElement>('player-share-feedback');
+  const rosterEl = el<HTMLElement>('player-roster');
+  const stageMedia = el<HTMLElement>('studio-stage-media');
+  const canvas = el<HTMLCanvasElement>('player-stage-canvas');
   const iframe = el<HTMLIFrameElement>('player-godot-iframe');
   const note = el<HTMLElement>('player-stage-note');
 
-  if (section) section.hidden = false;
-  if (titleEl) titleEl.textContent = world.title;
-  if (metaEl) metaEl.textContent = `${world.room_code} · ${world.runtime || 'hosted'}`;
-  if (wsEl) {
-    wsEl.textContent = world.ws_url
-      ? `workerd WS: ${world.ws_url}`
-      : `Room: ${world.room_code} (${world.active_players ?? 0}/${world.max_players ?? 8} players)`;
+  const wsUrl = resolveWsUrl(world);
+  const shareUrl = buildShareUrl(world.room_code);
+
+  try {
+    window.history.replaceState(null, '', shareUrl);
+  } catch {
+    // ignore history errors
   }
 
-  if (GODOT_WEB_URL && iframe && video) {
+  if (section) section.hidden = false;
+  if (titleEl) titleEl.textContent = world.title;
+  if (metaEl) metaEl.textContent = `${world.room_code} · ${world.runtime || 'hosted-ws'}`;
+  if (shareUrlInput) shareUrlInput.value = shareUrl;
+  if (shareFeedback) {
+    shareFeedback.textContent = 'Share this link so friends can join on their phone — no login required.';
+  }
+  if (countBadge) {
+    countBadge.textContent = `1/${world.max_players ?? 8} online`;
+  }
+  if (wsEl) {
+    wsEl.textContent = `CONNECTING · Room ${world.room_code}`;
+  }
+
+  if (GODOT_WEB_URL && iframe && canvas) {
     const params = new URLSearchParams({
       world: world.world_id,
+      room: world.room_code,
       touch: touchControlsEnabled ? '1' : '0',
+      ws: wsUrl,
     });
     if (world.pck_url) params.set('pck', world.pck_url);
-    if (world.ws_url) params.set('ws', world.ws_url);
     iframe.src = `${GODOT_WEB_URL}?${params.toString()}`;
     iframe.hidden = false;
-    video.hidden = true;
-    video.pause();
+    canvas.hidden = true;
     if (note) {
       note.textContent = `Live Godot 4.7 WebAssembly runtime connected to ${world.room_code}.`;
     }
-  } else if (video && iframe) {
+  } else if (canvas && iframe) {
     iframe.hidden = true;
     iframe.src = 'about:blank';
-    video.hidden = false;
-    if (world.poster) video.poster = world.poster;
-    if (world.videoMp4) {
-      video.src = world.videoMp4;
-      video.play().catch(() => {});
-    }
+    canvas.hidden = false;
+
+    const playerName = resolvePlayerDisplayName();
+    activeClient = new InteractiveBrowserClient(canvas, {
+      roomCode: world.room_code,
+      title: world.title,
+      wsUrl,
+      playerName,
+      theme: world.theme,
+      onStatusChange: (info) => {
+        if (wsEl) {
+          wsEl.textContent = `${info.connected ? 'LIVE' : 'CONNECTING'} · ${info.roomCode} · (${info.localPos[0]}, ${info.localPos[2]})`;
+        }
+        if (countBadge) {
+          countBadge.textContent = `${info.activePlayers}/${info.maxPlayers} online`;
+        }
+        if (rosterEl) {
+          rosterEl.innerHTML = info.players
+            .map(
+              (p) =>
+                `<span class="studio-roster-chip" data-peer-id="${escapeHtml(p.peer_id)}"><span class="studio-roster-dot" style="background:${escapeHtml(p.color)}"></span>${escapeHtml(p.name)}${p.peer_id === info.peerId ? ' (You)' : ''}</span>`,
+            )
+            .join('');
+        }
+        if (stageMedia) {
+          const remoteOnly = info.players.filter((p) => p.peer_id !== info.peerId);
+          stageMedia.dataset.wsConnected = String(info.connected);
+          stageMedia.dataset.activePlayers = String(info.activePlayers);
+          stageMedia.dataset.localPos = info.localPos.join(',');
+          stageMedia.dataset.remotePlayers = JSON.stringify(remoteOnly);
+        }
+      },
+    });
+
     if (note) {
-      note.textContent =
-        'Interactive preview stage active (virtual touch stick & buttons live). Configure VITE_GODOT_WEB_URL to stream the full Godot 4.7 WebAssembly build artifact.';
+      note.textContent = `Interactive multiplayer room ${world.room_code} live. Drag the virtual thumbstick or use WASD + ATTACK / JUMP / USE. Send the Share Room Link to play together!`;
     }
   }
 
   applyTouchControlsState();
   updateReadout();
   section?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+async function joinRoomByCode(rawCode: string): Promise<void> {
+  const code = rawCode.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  if (!code) return;
+
+  const matchedLocal = currentWorlds.find((w) => w.room_code.toUpperCase() === code);
+  let roomWorld: WorldEntry = matchedLocal || {
+    world_id: `room_${code.toLowerCase()}`,
+    room_code: code,
+    title: `Room ${code}`,
+    cartridge_id: 'live-multiplayer-room',
+    active_players: 0,
+    max_players: 8,
+    runtime: 'cloud-run-ws',
+  };
+
+  try {
+    const res = await fetch(`${API_BASE}/api/rooms/${encodeURIComponent(code)}`);
+    if (res.ok) {
+      const data = (await res.json()) as {
+        room_code?: string;
+        title?: string;
+        ws_url?: string;
+        ws_path?: string;
+        active_players?: number;
+        max_players?: number;
+        theme?: WorldTheme;
+      };
+      roomWorld = {
+        ...roomWorld,
+        room_code: data.room_code || code,
+        title: data.title || roomWorld.title,
+        ws_url: data.ws_url || roomWorld.ws_url,
+        ws_path: data.ws_path || roomWorld.ws_path,
+        active_players: data.active_players ?? roomWorld.active_players,
+        max_players: data.max_players ?? roomWorld.max_players,
+        theme: data.theme || roomWorld.theme,
+      };
+    }
+  } catch {
+    // Proceed directly to WebSocket room even if metadata lookup failed
+  }
+
+  openWorldPlayer(roomWorld);
 }
 
 function renderWorlds(): void {
@@ -160,7 +318,7 @@ function renderWorlds(): void {
       (w, idx) => `
       <article class="studio-world-card">
         <div class="studio-world-head">
-          <span class="studio-badge">${escapeHtml(w.runtime || 'showcase')}</span>
+          <span class="studio-badge">${escapeHtml(w.runtime || 'hosted-ws')}</span>
           <span class="studio-room-code">${escapeHtml(w.room_code)}</span>
         </div>
         <h3 class="studio-world-title">${escapeHtml(w.title)}</h3>
@@ -204,7 +362,7 @@ async function loadWorlds(): Promise<void> {
           const match = showcaseItems.find((s) => s.id === w.cartridge_id);
           combined.push({
             ...w,
-            runtime: w.runtime || data.runtime || 'workerd',
+            runtime: w.runtime || data.runtime || 'cloud-run-ws',
             videoMp4: w.videoMp4 || match?.videoMp4,
             poster: w.poster || match?.poster,
           });
@@ -278,6 +436,7 @@ function updateAuthUI(state: AuthState): void {
   if (signedIn) signedIn.hidden = !state.isAuthenticated;
 
   if (state.isAuthenticated && state.user) {
+    currentAuthEmail = state.user.email;
     if (emailEl) emailEl.textContent = state.user.email;
     if (creditsEl) creditsEl.textContent = `Credits: ${state.user.credits_remaining}`;
     const isAdmin = Boolean(state.user.is_admin);
@@ -289,14 +448,18 @@ function updateAuthUI(state: AuthState): void {
     if (isAdmin) {
       renderAdminUsers().catch(() => {});
     }
-  } else if (adminPanel) {
-    adminPanel.hidden = true;
+  } else {
+    currentAuthEmail = '';
+    if (adminPanel) adminPanel.hidden = true;
   }
 }
 
 function initVirtualTouchController(): void {
   const toggleBtn = el<HTMLButtonElement>('btn-toggle-touch');
   const closeBtn = el<HTMLButtonElement>('btn-close-player');
+  const shareBtn = el<HTMLButtonElement>('btn-share-room');
+  const shareUrlInput = el<HTMLInputElement>('player-share-url');
+  const shareFeedback = el<HTMLElement>('player-share-feedback');
   const stick = el<HTMLElement>('virtual-stick');
   const knob = el<HTMLElement>('virtual-stick-knob');
 
@@ -306,17 +469,66 @@ function initVirtualTouchController(): void {
   });
 
   closeBtn?.addEventListener('click', () => {
+    destroyActiveClient();
     const section = el<HTMLElement>('player-stage-section');
-    const video = el<HTMLVideoElement>('player-stage-video');
     const iframe = el<HTMLIFrameElement>('player-godot-iframe');
     if (section) section.hidden = true;
-    video?.pause();
     if (iframe) iframe.src = 'about:blank';
     activeWorld = null;
+    clearRoomParamFromUrl();
+  });
+
+  shareUrlInput?.addEventListener('click', () => {
+    shareUrlInput.select();
+  });
+
+  shareBtn?.addEventListener('click', async () => {
+    if (!activeWorld) return;
+    const url = shareUrlInput?.value || buildShareUrl(activeWorld.room_code);
+    let copied = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        copied = true;
+      }
+    } catch {
+      // Fallback to input selection
+    }
+    if (!copied && shareUrlInput) {
+      shareUrlInput.focus();
+      shareUrlInput.select();
+      try {
+        copied = document.execCommand('copy');
+      } catch {
+        copied = false;
+      }
+    }
+    if (shareFeedback) {
+      shareFeedback.textContent = copied
+        ? `Room link copied! (${activeWorld.room_code})`
+        : `Share link ready: ${url}`;
+    }
+
+    // Trigger native mobile share sheet only on real touch devices (never headless WebDriver)
+    if (
+      typeof navigator.share === 'function' &&
+      window.matchMedia('(pointer: coarse)').matches &&
+      !navigator.webdriver
+    ) {
+      try {
+        await navigator.share({
+          title: `Join ${activeWorld.title} on 96worlds.gg`,
+          text: `Tap to join room ${activeWorld.room_code} and play live!`,
+          url,
+        });
+      } catch {
+        // User dismissed share sheet; clipboard copy already succeeded
+      }
+    }
   });
 
   if (stick && knob) {
-    let dragging = false;
+    let activeStickPointerId: number | null = null;
     const maxRadius = 42;
 
     const updateStick = (clientX: number, clientY: number) => {
@@ -332,35 +544,45 @@ function initVirtualTouchController(): void {
       }
       knob.style.transform = `translate(${dx}px, ${dy}px)`;
       stickVector = { x: dx / maxRadius, y: dy / maxRadius };
+      activeClient?.setStick(stickVector.x, stickVector.y);
       updateReadout();
       sendToGodotIframe({ type: 'touchMove', ...stickVector });
     };
 
-    const resetStick = () => {
-      dragging = false;
+    const resetStick = (pointerId?: number) => {
+      if (pointerId !== undefined && activeStickPointerId !== null && pointerId !== activeStickPointerId) {
+        return;
+      }
+      activeStickPointerId = null;
       knob.style.transform = 'translate(0px, 0px)';
       stickVector = { x: 0, y: 0 };
+      activeClient?.setStick(0, 0);
       updateReadout();
       sendToGodotIframe({ type: 'touchMove', x: 0, y: 0 });
     };
 
     stick.addEventListener('pointerdown', (e) => {
-      dragging = true;
+      if (activeStickPointerId !== null) return;
+      activeStickPointerId = e.pointerId;
       stick.setPointerCapture?.(e.pointerId);
       updateStick(e.clientX, e.clientY);
     });
     stick.addEventListener('pointermove', (e) => {
-      if (dragging) updateStick(e.clientX, e.clientY);
+      if (activeStickPointerId === e.pointerId) {
+        updateStick(e.clientX, e.clientY);
+      }
     });
-    stick.addEventListener('pointerup', resetStick);
-    stick.addEventListener('pointercancel', resetStick);
+    stick.addEventListener('pointerup', (e) => resetStick(e.pointerId));
+    stick.addEventListener('pointercancel', (e) => resetStick(e.pointerId));
   }
 
   document.querySelectorAll<HTMLButtonElement>('[data-touch-action]').forEach((btn) => {
     const action = btn.dataset.touchAction || 'ACT';
-    const press = () => {
+    const press = (e: PointerEvent) => {
+      e.preventDefault();
       lastAction = action;
       btn.classList.add('is-pressed');
+      activeClient?.triggerAction(action);
       updateReadout();
       sendToGodotIframe({ type: 'touchAction', action, pressed: true });
     };
@@ -374,16 +596,36 @@ function initVirtualTouchController(): void {
     btn.addEventListener('pointerleave', release);
   });
 
-  // Also echo keyboard WASD/arrows to HUD readout when preview stage is open
+  // Desktop keyboard controls (ignored while typing in form inputs)
   window.addEventListener('keydown', (e) => {
     if (!activeWorld) return;
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
-      lastAction = e.key;
+    const tag = (e.target as HTMLElement | null)?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+    const lower = e.key.toLowerCase();
+    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(lower)) {
+      activeClient?.setKey(lower, true);
+      lastAction = lower.toUpperCase();
       updateReadout();
-    } else if (['w', 'a', 's', 'd', ' '].includes(e.key.toLowerCase())) {
-      lastAction = e.key === ' ' ? 'JUMP' : e.key.toUpperCase();
+    } else if (e.key === ' ') {
+      e.preventDefault();
+      lastAction = 'JUMP';
+      activeClient?.triggerAction('JUMP');
+      updateReadout();
+    } else if (lower === 'e') {
+      lastAction = 'USE';
+      activeClient?.triggerAction('USE');
+      updateReadout();
+    } else if (lower === 'f') {
+      lastAction = 'ATTACK';
+      activeClient?.triggerAction('ATTACK');
       updateReadout();
     }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    if (!activeWorld) return;
+    activeClient?.setKey(e.key.toLowerCase(), false);
   });
 
   applyTouchControlsState();
@@ -453,8 +695,35 @@ function initStudio(): void {
   authService.init(updateAuthUI).catch(() => {});
   initGoogleSignIn().catch(() => {});
   checkControlPlaneHealth().catch(() => {});
-  loadWorlds().catch(() => {});
   initVirtualTouchController();
+
+  const initialRoomParam = new URLSearchParams(window.location.search).get('room')?.trim();
+
+  loadWorlds()
+    .then(() => {
+      if (initialRoomParam) {
+        joinRoomByCode(initialRoomParam).catch(() => {});
+      }
+    })
+    .catch(() => {
+      if (initialRoomParam) {
+        joinRoomByCode(initialRoomParam).catch(() => {});
+      }
+    });
+
+  el<HTMLFormElement>('join-room-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const code = el<HTMLInputElement>('join-room-code')?.value || '';
+    const customName = el<HTMLInputElement>('player-name-input')?.value.trim();
+    if (customName) {
+      try {
+        localStorage.setItem('96worlds_player_name', customName.slice(0, 24));
+      } catch {
+        // ignore storage errors
+      }
+    }
+    joinRoomByCode(code).catch(() => {});
+  });
 
   el<HTMLFormElement>('auth-signin-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -523,6 +792,10 @@ function initStudio(): void {
         status?: string;
         config_bundle?: {
           zone_title?: string;
+          sky_top_hex?: string;
+          sky_bottom_hex?: string;
+          grid_tint_hex?: string;
+          boss_name?: string;
           estimated_cost_usd?: number;
           total_tokens_used?: number;
           total_agent_turns?: number;
@@ -532,8 +805,13 @@ function initStudio(): void {
         if (out) out.textContent = `Build failed (${res.status}): ${data.error || 'Unknown error'}`;
       } else {
         const b = data.config_bundle || {};
+        const roomCode = data.preview_room_code || '';
+        const title = b.zone_title || data.build_id || 'Generated World';
         if (out) {
-          out.textContent = `World ready: ${b.zone_title || data.build_id} · Room ${data.preview_room_code} · Cost $${Number(b.estimated_cost_usd ?? 0).toFixed(4)} · ${b.total_tokens_used ?? 0} tokens · ${b.total_agent_turns ?? 0} turns`;
+          out.innerHTML = `<span>World ready: <strong>${escapeHtml(title)}</strong> · Room <code>${escapeHtml(roomCode)}</code> · Cost $${Number(b.estimated_cost_usd ?? 0).toFixed(4)} · ${b.total_tokens_used ?? 0} tokens · ${b.total_agent_turns ?? 0} turns</span>${roomCode ? ` <button type="button" id="btn-play-generated-world" class="btn btn-cta btn-sm">Play &amp; Share Room</button>` : ''}`;
+          el<HTMLButtonElement>('btn-play-generated-world')?.addEventListener('click', () => {
+            joinRoomByCode(roomCode).catch(() => {});
+          });
         }
         await authService.refreshUser();
         await loadWorlds();

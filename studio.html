@@ -176,6 +176,8 @@
                 <h2 id="player-world-title">World Preview</h2>
               </div>
               <div class="studio-player-controls-bar">
+                <span class="studio-badge studio-badge-online" id="player-count-badge">1/8 online</span>
+                <button type="button" id="btn-share-room" class="btn btn-cta btn-sm">Share Room Link</button>
                 <button type="button" id="btn-toggle-touch" class="btn btn-ghost btn-sm" aria-pressed="true">
                   Touch Controls: ON
                 </button>
@@ -183,9 +185,29 @@
               </div>
             </div>
 
+            <div class="studio-share-bar" id="player-share-bar">
+              <label class="visually-hidden" for="player-share-url">Shareable room invite link</label>
+              <input
+                id="player-share-url"
+                type="text"
+                class="studio-input studio-share-input"
+                readonly
+                aria-label="Shareable room invite link"
+              />
+              <span class="studio-share-feedback" id="player-share-feedback" role="status">
+                Share this link so friends can join on their phone — no login required.
+              </span>
+            </div>
+
+            <div class="studio-roster" id="player-roster" aria-label="Connected players"></div>
+
             <div class="studio-stage-wrap" id="studio-stage-wrap">
               <div class="studio-stage-media" id="studio-stage-media">
-                <video id="player-stage-video" class="studio-stage-video" playsinline muted loop controls></video>
+                <canvas
+                  id="player-stage-canvas"
+                  class="studio-stage-canvas"
+                  aria-label="Interactive 3D Multiplayer World"
+                ></canvas>
                 <iframe
                   id="player-godot-iframe"
                   class="studio-stage-iframe"
@@ -194,7 +216,7 @@
                   allow="autoplay; fullscreen; gamepad"
                 ></iframe>
                 <div class="studio-stage-hud" id="player-stage-hud">
-                  <span id="player-ws-status">Room: demo</span>
+                  <span id="player-ws-status">Room: connecting…</span>
                   <span id="touch-readout">Input: idle</span>
                 </div>
 
@@ -214,7 +236,7 @@
               </div>
             </div>
             <p class="studio-stage-note" id="player-stage-note">
-              Play directly using WASD or drag the virtual thumbstick and tap ATTACK / JUMP / USE / PAUSE. Set <code>VITE_GODOT_WEB_URL</code> to mount the live Godot 4.7 WebAssembly runtime artifact.
+              Play live in your browser using WASD or drag the virtual thumbstick and tap ATTACK / JUMP / USE / PAUSE. Share the room link above to play together in real time.
             </p>
           </div>
         </div>
@@ -248,10 +270,30 @@
             <div class="studio-panel-header">
               <div>
                 <h2>Hosted Worlds &amp; Rooms</h2>
-                <p class="studio-muted">Open any world in the browser with the touch controller or connect to a <code>workerd</code> Durable Object room.</p>
+                <p class="studio-muted">Open any world in the browser with the touch controller, join a friend's room code, or share a live multiplayer invite link.</p>
               </div>
               <button type="button" id="btn-refresh-worlds" class="btn btn-ghost btn-sm">Refresh</button>
             </div>
+            <form id="join-room-form" class="studio-join-form" aria-label="Join a shared multiplayer room">
+              <label class="visually-hidden" for="join-room-code">Room code</label>
+              <input
+                id="join-room-code"
+                type="text"
+                class="studio-input"
+                placeholder="Room code (e.g. W96-4821)"
+                maxlength="32"
+                required
+              />
+              <label class="visually-hidden" for="player-name-input">Player display name</label>
+              <input
+                id="player-name-input"
+                type="text"
+                class="studio-input"
+                placeholder="Your name (optional)"
+                maxlength="24"
+              />
+              <button type="submit" id="btn-join-room" class="btn btn-cta btn-sm">Join Room</button>
+            </form>
             <div id="worlds-grid" class="studio-worlds-grid"></div>
           </div>
         </div>
