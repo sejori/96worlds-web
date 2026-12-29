@@ -205,7 +205,7 @@ async function joinRoomByCode(rawCode: string): Promise<void> {
   if (!code) return;
 
   const sample = SAMPLES.find((s) => s.publicRoomCode.toUpperCase() === code);
-  let room: RoomConfig = {
+  const initialRoom: RoomConfig = {
     world_id: sample ? sample.publicRoomCode.toLowerCase() : `room_${code.toLowerCase()}`,
     room_code: code,
     title: sample ? sample.title : `Room ${code}`,
@@ -213,9 +213,17 @@ async function joinRoomByCode(rawCode: string): Promise<void> {
     theme: sample?.theme,
   };
 
+  // Mount immediately so joining a room feels instant even while backend wakes
+  mountRoom(initialRoom);
+
   try {
-    const res = await fetch(`${API_BASE}/api/rooms/${encodeURIComponent(code)}`);
-    if (res.ok) {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 4000);
+    const res = await fetch(`${API_BASE}/api/rooms/${encodeURIComponent(code)}`, {
+      signal: controller.signal,
+    });
+    window.clearTimeout(timer);
+    if (res.ok && activeRoom?.room_code === code) {
       const data = (await res.json()) as {
         world_id?: string;
         room_code?: string;
@@ -226,21 +234,27 @@ async function joinRoomByCode(rawCode: string): Promise<void> {
         found?: boolean;
         theme?: WorldTheme;
       };
-      room = {
-        world_id: data.world_id || room.world_id,
-        room_code: data.room_code || code,
-        title: data.found ? data.title || room.title : sample?.title || data.title || room.title,
-        ws_url: data.ws_url,
-        ws_path: data.ws_path,
-        max_players: data.max_players ?? 8,
-        theme: data.theme && Object.keys(data.theme).length > 0 ? data.theme : sample?.theme,
-      };
+      const resolvedTitle = data.found ? data.title || initialRoom.title : sample?.title || data.title || initialRoom.title;
+      const needsRemount = Boolean(data.ws_url && data.ws_url !== resolveWsUrl(initialRoom));
+      if (needsRemount) {
+        mountRoom({
+          world_id: data.world_id || initialRoom.world_id,
+          room_code: data.room_code || code,
+          title: resolvedTitle,
+          ws_url: data.ws_url,
+          ws_path: data.ws_path,
+          max_players: data.max_players ?? 8,
+          theme: data.theme && Object.keys(data.theme).length > 0 ? data.theme : sample?.theme,
+        });
+      } else {
+        const titleEl = el<HTMLElement>('player-world-title');
+        if (titleEl && resolvedTitle) titleEl.textContent = resolvedTitle;
+        if (activeRoom) activeRoom.title = resolvedTitle;
+      }
     }
   } catch {
-    // Direct WS room join works seamlessly even without metadata lookup
+    // Direct WS room join continues seamlessly without blocking the UI
   }
-
-  mountRoom(room);
 }
 
 function initControls(): void {
