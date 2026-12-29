@@ -139,10 +139,7 @@ function renderHeaderMarkup(activePage: string): string {
 
           <div id="account-menu-popover" class="card account-popover" role="dialog" aria-label="Account and login menu" hidden>
             <div class="account-popover-head">
-              <div>
-                <p class="account-popover-kicker">Lemony Land ∞ Account</p>
-                <strong id="account-popover-title">Sign in to build worlds</strong>
-              </div>
+              <strong id="account-popover-title">Sign in to build worlds</strong>
               <button type="button" id="btn-close-account-menu" class="icon-btn icon-btn-sm" aria-label="Close account menu">×</button>
             </div>
 

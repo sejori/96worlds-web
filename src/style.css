@@ -2128,14 +2128,10 @@ kbd {
 
 .play-title-group {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.25rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem 0.8rem;
   min-width: 0;
-}
-
-.play-title-group .eyebrow {
-  margin-bottom: 0;
 }
 
 .play-room-title {
