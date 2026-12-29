@@ -77,10 +77,10 @@ test.describe('96worlds.gg Web Suite', () => {
     await expect(badge).toHaveText('Voxel Survival');
 
     const title = showcase.locator('#showcase-title');
-    await expect(title).toHaveText('Voxelhaven: Nightfall Defense');
+    await expect(title).toHaveText('Voxel Haven: Nightfall');
 
     const result = showcase.locator('#showcase-result');
-    await expect(result).toHaveText('Result: Voxelhaven Night Siege');
+    await expect(result).toHaveText('Result: Voxel Haven: Nightfall');
 
     const promptBubble = showcase.locator('#showcase-prompt');
     await expect(promptBubble).toBeVisible();
@@ -99,8 +99,8 @@ test.describe('96worlds.gg Web Suite', () => {
 
     await expect(tabs.nth(1)).toHaveClass(/is-active/);
     await expect(badge).toHaveText('Track Racer');
-    await expect(title).toHaveText('Bedroom Floor Grand Prix');
-    await expect(result).toHaveText('Result: Bedroom Floor Grand Prix');
+    await expect(title).toHaveText('Turbo Treads: Bedroom GP');
+    await expect(result).toHaveText('Result: Turbo Treads: Bedroom GP');
     await expect(promptBubble).toContainText('toy cars in a bedroom floor setting');
     await expect(video.locator('source[type="video/webm"]')).toHaveAttribute('src', './showcase/bedroom-racer.webm');
     await expect(video.locator('source[type="video/mp4"]')).toHaveAttribute('src', './showcase/bedroom-racer.mp4');
@@ -112,8 +112,8 @@ test.describe('96worlds.gg Web Suite', () => {
 
     await expect(mysteryTab).toHaveClass(/is-active/);
     await expect(badge).toHaveText('Space Mystery FPS');
-    await expect(title).toHaveText('Orbital Precinct: Cold Case');
-    await expect(result).toHaveText('Result: Orbital Precinct Investigation');
+    await expect(title).toHaveText('Murder at Dock 7');
+    await expect(result).toHaveText('Result: Murder at Dock 7');
     await expect(promptBubble).toContainText('murder in a space port');
     await expect(video.locator('source[type="video/webm"]')).toHaveAttribute('src', './showcase/spaceport-mystery.webm');
     await expect(video.locator('source[type="video/mp4"]')).toHaveAttribute('src', './showcase/spaceport-mystery.mp4');
@@ -126,7 +126,7 @@ test.describe('96worlds.gg Web Suite', () => {
 
     await expect(dots.nth(4)).toHaveClass(/is-active/);
     await expect(badge).toHaveText('Ancient Greece RTS');
-    await expect(result).toHaveText('Result: Olympus Ascendant Polis War');
+    await expect(result).toHaveText('Result: Olympus Ascendant');
     await expect(video.locator('source[type="video/webm"]')).toHaveAttribute('src', './showcase/ancient-greece-rts.webm');
 
     // Previous button goes back to Medieval RPG (index 3)
