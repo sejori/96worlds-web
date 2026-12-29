@@ -4,475 +4,117 @@
     <meta charset="UTF-8" />
     <meta name="color-scheme" content="light dark" />
     <script>
-      // Apply any stored theme override before first paint; otherwise default to system theme.
       try {
-        const storedTheme = localStorage.getItem('96worlds_theme');
+        const storedTheme = localStorage.getItem('lemony_theme') || localStorage.getItem('96worlds_theme');
         if (storedTheme === 'dark' || storedTheme === 'light') {
           document.documentElement.dataset.theme = storedTheme;
         }
       } catch (e) {}
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>96worlds.gg — Create a world. Write the rules. Bring your friends!</title>
+    <title>Lemony Land — Create a world. Share a room code. Play together.</title>
     <meta
       name="description"
-      content="The 96worlds.gg client is your home to create, share, and join living multiplayer games. Create a world. Write the rules. Bring your friends!"
+      content="Lemony Land (檸地) lets you join multiplayer rooms instantly in your browser or turn a single prompt into a playable 3D world with a preview video."
     />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfaf7" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1016" />
-
-    <!-- Share previews (OpenGraph / X). Crawlers need absolute URLs: %VITE_SITE_URL% comes from .env -->
-    <link rel="canonical" href="%VITE_SITE_URL%" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="96worlds.gg" />
-    <meta property="og:title" content="96worlds.gg — Create a world. Write the rules. Bring your friends!" />
-    <meta
-      property="og:description"
-      content="The 96worlds.gg client is your home to create, share, and join living multiplayer games. Create a world. Write the rules. Bring your friends!"
-    />
-    <meta property="og:url" content="%VITE_SITE_URL%" />
-    <meta property="og:image" content="%VITE_SITE_URL%og-image.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="96worlds.gg — Create a world. Write the rules. Bring your friends!" />
-    <meta property="og:locale" content="en_GB" />
-    <meta property="og:locale:alternate" content="pt_BR" />
-    <meta property="og:locale:alternate" content="ja_JP" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="96worlds.gg — Create a world. Write the rules. Bring your friends!" />
-    <meta
-      name="twitter:description"
-      content="The 96worlds.gg client is your home to create, share, and join living multiplayer games. Create a world. Write the rules. Bring your friends!"
-    />
-    <meta name="twitter:image" content="%VITE_SITE_URL%og-image.png" />
-
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="stylesheet" href="./src/style.css" />
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
   </head>
   <body>
-    <a class="skip-link" href="#main" data-i18n="nav.skip">Skip to content</a>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header"></header>
 
-    <header class="site-header">
-      <div class="container header-inner">
-        <a href="#top" class="brand" data-i18n-attr="aria-label:brand.home" aria-label="96worlds.gg home">
-          <span class="hanko hanko-sm" aria-hidden="true"><span>世界</span></span>
-          <span class="wordmark"><span class="wordmark-num">96</span>worlds<span class="wordmark-tld">.gg</span></span>
-        </a>
-
-        <button
-          type="button"
-          class="icon-btn menu-btn"
-          popovertarget="site-menu"
-          data-i18n-attr="aria-label:nav.menu"
-          aria-label="Menu"
-        >
-          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
-        </button>
-
-        <nav id="site-menu" class="site-nav" popover data-i18n-attr="aria-label:nav.label" aria-label="Primary">
-          <a href="#showcase" data-i18n="nav.showcase">Showcase</a>
-          <a href="#how" data-i18n="nav.how">How it works</a>
-          <a href="#download" data-i18n="nav.download">Download</a>
-          <a href="./studio.html" id="nav-studio" data-i18n="nav.studio">Web Studio</a>
-          <span class="discord-link is-soon" aria-disabled="true">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm4 6.5a1.5 1.5 0 1 0 0 .01Zm8 0a1.5 1.5 0 1 0 0 .01Z" /></svg>
-            <span data-i18n="nav.discord">Discord</span>
-            <span class="soon-ribbon" data-i18n="common.soon">Coming soon</span>
-          </span>
-
-          <div class="nav-controls">
-            <label class="lang-select">
-              <span class="visually-hidden" data-i18n="nav.language">Language</span>
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-9 9h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3Z" /></svg>
-              <select id="lang-select">
-                <option value="en" lang="en">English</option>
-                <option value="pt-BR" lang="pt-BR">Português (BR)</option>
-                <option value="ja" lang="ja">日本語</option>
-              </select>
-            </label>
-            <button type="button" id="theme-toggle" class="icon-btn theme-toggle">
-              <span class="theme-to-dark">
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" /></svg>
-                <span class="visually-hidden" data-i18n="theme.toDark">Switch to dark theme</span>
-              </span>
-              <span class="theme-to-light">
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor" /><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" /></svg>
-                <span class="visually-hidden" data-i18n="theme.toLight">Switch to light theme</span>
-              </span>
-            </button>
-          </div>
-        </nav>
-      </div>
-    </header>
-
-    <main id="main">
-      <!-- HERO -->
-      <section id="top" class="hero">
-        <div class="hero-speedlines" aria-hidden="true"></div>
-        <div class="hero-enso" aria-hidden="true"></div>
-        <div class="container hero-inner">
-          <p class="eyebrow" data-i18n="hero.eyebrow">AI-native multiplayer game creation</p>
-          <h1 class="brush-title hero-title">
-            <span class="hero-line" data-i18n="hero.line1">Create a world.</span>
-            <span class="hero-line hero-line-red" data-i18n="hero.line2">Write the rules.</span>
-            <span class="hero-line hero-line-blue" data-i18n="hero.line3">Bring your friends!</span>
-          </h1>
-          <p class="hero-lead" data-i18n="hero.lead">
-            The 96worlds client is your home to create custom games, share room codes, and jump into living multiplayer worlds with your friends.
-          </p>
-          <div class="hero-actions">
-            <a href="#download" id="cta-get-started" class="btn btn-cta btn-lg" data-i18n="hero.cta">Get Started Now</a>
-            <a href="#showcase" class="btn btn-ghost btn-lg" data-i18n="hero.secondary">Watch showcase</a>
-          </div>
-          <div class="hanko hanko-hero" role="img" data-i18n-attr="aria-label:hero.stampLabel" aria-label="Sekai — world">
-            <span aria-hidden="true">世界</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- SHOWCASE -->
-      <section id="showcase" class="section showcase-section">
+    <main id="main" class="app-main">
+      <section class="app-hero-section">
         <div class="container">
-          <header class="section-header">
-            <p class="eyebrow" data-i18n="showcase.eyebrow">Showcase</p>
-            <h2 class="brush-title" data-i18n="showcase.title">One prompt. One playable world.</h2>
-            <p class="section-sub" data-i18n="showcase.sub">
-              Generated purely from a natural-language prompt by our 9-agent AI game studio — agents choose the genre, camera, tone, and streaming terrain. Every video is recorded by a Vision QA Agent playing each frame live.
+          <div class="app-hero-header">
+            <p class="eyebrow">AI-native multiplayer game studio</p>
+            <h1 class="app-hero-title">
+              <span class="hero-line">Create a world.</span>
+              <span class="hero-line hero-line-red">Write the rules.</span>
+              <span class="hero-line hero-line-blue">Bring your friends!</span>
+            </h1>
+            <p class="app-hero-lead">
+              Enter a room code to play straight in your browser — with touch controls on mobile or mouse and keyboard on desktop.
             </p>
-          </header>
-
-          <!-- Showcase world selector pills / tabs -->
-          <div class="showcase-tabs-container">
-            <nav class="showcase-tabs" role="tablist" aria-label="Showcase world selector">
-              <button
-                type="button"
-                role="tab"
-                class="showcase-tab is-active"
-                data-index="0"
-                data-slug="voxel-night-defense"
-                id="tab-voxel-night-defense"
-                aria-selected="true"
-                aria-controls="showcase-carousel-panel"
-              >
-                <span class="tab-cartridge">01</span>
-                <span class="tab-label">Voxel Survival</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                class="showcase-tab"
-                data-index="1"
-                data-slug="bedroom-racer"
-                id="tab-bedroom-racer"
-                aria-selected="false"
-                aria-controls="showcase-carousel-panel"
-                tabindex="-1"
-              >
-                <span class="tab-cartridge">02</span>
-                <span class="tab-label">Track Racer</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                class="showcase-tab"
-                data-index="2"
-                data-slug="spaceport-mystery"
-                id="tab-spaceport-mystery"
-                aria-selected="false"
-                aria-controls="showcase-carousel-panel"
-                tabindex="-1"
-              >
-                <span class="tab-cartridge">03</span>
-                <span class="tab-label">Space Mystery FPS</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                class="showcase-tab"
-                data-index="3"
-                data-slug="medieval-tile-rpg"
-                id="tab-medieval-tile-rpg"
-                aria-selected="false"
-                aria-controls="showcase-carousel-panel"
-                tabindex="-1"
-              >
-                <span class="tab-cartridge">04</span>
-                <span class="tab-label">Medieval RPG</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                class="showcase-tab"
-                data-index="4"
-                data-slug="ancient-greece-rts"
-                id="tab-ancient-greece-rts"
-                aria-selected="false"
-                aria-controls="showcase-carousel-panel"
-                tabindex="-1"
-              >
-                <span class="tab-cartridge">05</span>
-                <span class="tab-label">Ancient Greece RTS</span>
-              </button>
-            </nav>
-          </div>
-
-          <div class="showcase-grid" id="showcase-carousel-panel" role="region" aria-label="Template showcase carousel">
-            <figure class="card prompt-card reveal">
-              <figcaption class="prompt-head">
-                <div class="prompt-head-left">
-                  <span class="prompt-avatar" aria-hidden="true">君</span>
-                  <div class="prompt-head-meta">
-                    <span data-i18n="showcase.promptLabel">Your prompt</span>
-                    <span id="showcase-badge" class="showcase-badge">Voxel Survival</span>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  id="copy-prompt-btn"
-                  class="copy-prompt-btn"
-                  data-i18n-attr="aria-label:showcase.copyPrompt"
-                  aria-label="Copy prompt to clipboard"
-                >
-                  <svg class="copy-icon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-                    <path fill="currentColor" d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
-                  </svg>
-                  <svg class="check-icon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" style="display:none;">
-                    <path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M20 6L9 17l-5-5"/>
-                  </svg>
-                  <span class="copy-text" data-i18n="showcase.copyPrompt">Copy Prompt</span>
-                </button>
-              </figcaption>
-              <blockquote class="prompt-bubble">
-                <p id="showcase-prompt" class="prompt-text">Procedurally generated cubic voxel world where my friends and I can mine, harvest and build to defend myself from monsters at night</p>
-                <p class="prompt-typed" aria-hidden="true"></p>
-              </blockquote>
-              <ol class="pipeline">
-                <li data-i18n="showcase.step1">Designed</li>
-                <li data-i18n="showcase.step2">World built</li>
-                <li data-i18n="showcase.step3">Bot-tested</li>
-                <li data-i18n="showcase.step4">Ready to play</li>
-              </ol>
-              <div id="showcase-telemetry" class="agent-telemetry-pill" aria-live="polite">
-                9 AI Agents · 44 Sculta 3D Assets · DST 720/720 PASS · $1.02
-              </div>
-            </figure>
-
-            <figure class="video-card reveal">
-              <div class="video-frame video-showcase-container">
-                <video
-                  id="demo-showcase-video"
-                  class="showcase-video"
-                  controls
-                  muted
-                  loop
-                  playsinline
-                  preload="metadata"
-                  poster="./showcase/voxel-night-defense-poster.jpg"
-                  data-i18n-attr="aria-label:showcase.videoLabel"
-                  aria-label="Gameplay recorded in the 96worlds launcher"
-                >
-                  <source src="./showcase/voxel-night-defense.webm" type="video/webm" />
-                  <source src="./showcase/voxel-night-defense.mp4" type="video/mp4" />
-                </video>
-                <span class="video-badge"><span class="rec-dot" aria-hidden="true"></span>REC</span>
-              </div>
-              <figcaption class="video-caption">
-                <span id="showcase-title" class="showcase-caption-title">Voxel Haven: Nightfall</span>
-                <span class="showcase-caption-sep" aria-hidden="true"> — </span>
-                <span id="showcase-result" class="showcase-caption-result">Result: Voxel Haven: Nightfall</span>
-              </figcaption>
-            </figure>
-          </div>
-
-          <!-- Carousel Controls: Prev, Dots, Next -->
-          <div class="carousel-controls" aria-label="Showcase carousel navigation">
-            <button
-              type="button"
-              id="showcase-prev"
-              class="icon-btn carousel-nav-btn"
-              data-i18n-attr="aria-label:showcase.prev"
-              aria-label="Previous template"
-            >
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
-              </svg>
-            </button>
-            <div id="showcase-dots" class="carousel-dots" role="tablist" aria-label="Showcase slides">
-              <button type="button" class="carousel-dot is-active" data-index="0" aria-label="Template 1: Voxel Survival" aria-current="true"></button>
-              <button type="button" class="carousel-dot" data-index="1" aria-label="Template 2: Track Racer" aria-current="false"></button>
-              <button type="button" class="carousel-dot" data-index="2" aria-label="Template 3: Space Mystery FPS" aria-current="false"></button>
-              <button type="button" class="carousel-dot" data-index="3" aria-label="Template 4: Medieval RPG" aria-current="false"></button>
-              <button type="button" class="carousel-dot" data-index="4" aria-label="Template 5: Ancient Greece RTS" aria-current="false"></button>
+            <div class="hanko hanko-hero" role="img" aria-label="檸地 — Lemony Land">
+              <span aria-hidden="true">檸地</span>
             </div>
-            <button
-              type="button"
-              id="showcase-next"
-              class="icon-btn carousel-nav-btn"
-              data-i18n-attr="aria-label:showcase.next"
-              aria-label="Next template"
-            >
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-              </svg>
-            </button>
+          </div>
+
+          <div class="home-app-grid">
+            <!-- Join Room Code Card -->
+            <section class="card app-action-card app-card-blue" aria-labelledby="home-join-heading">
+              <div class="app-card-kicker">Instant Play · No login required</div>
+              <h2 id="home-join-heading">Join a Room</h2>
+              <p class="studio-muted">
+                Type a friend's room code or jump into a public showcase world.
+              </p>
+              <form id="home-join-form" class="home-join-form">
+                <label class="visually-hidden" for="home-room-code">Room code</label>
+                <input
+                  id="home-room-code"
+                  type="text"
+                  class="studio-input home-code-input"
+                  placeholder="Enter room code (e.g. PUB-VOXEL)"
+                  maxlength="32"
+                  autocomplete="off"
+                  required
+                />
+                <button type="submit" id="btn-home-join" class="btn btn-primary btn-lg">Join Room</button>
+              </form>
+              <div class="home-quick-codes">
+                <span class="studio-muted">Try:</span>
+                <a href="./play.html?room=PUB-VOXEL" class="room-pill-link">PUB-VOXEL</a>
+                <a href="./play.html?room=PUB-RACE" class="room-pill-link">PUB-RACE</a>
+                <a href="./play.html?room=PUB-DOCK7" class="room-pill-link">PUB-DOCK7</a>
+              </div>
+            </section>
+
+            <!-- Create World Card -->
+            <section class="card app-action-card app-card-red" aria-labelledby="home-create-heading">
+              <div class="app-card-kicker">9-Agent Studio · Preview video included</div>
+              <h2 id="home-create-heading">Build a World</h2>
+              <p class="studio-muted">
+                Describe your game in plain English. Every new world renders a showcase video before you open the room.
+              </p>
+              <form id="home-create-form" class="home-create-form">
+                <label class="visually-hidden" for="home-prompt-input">World prompt</label>
+                <textarea
+                  id="home-prompt-input"
+                  class="studio-input studio-textarea"
+                  rows="3"
+                  placeholder="Procedurally generated cubic voxel world where my friends and I can mine, harvest and build..."
+                ></textarea>
+                <button type="submit" id="btn-home-create" class="btn btn-cta btn-lg">Login to create a room</button>
+              </form>
+              <a href="./guide.html" id="link-learn-build" class="home-guide-link">
+                Learn how to build your own world →
+              </a>
+            </section>
           </div>
         </div>
       </section>
 
-      <!-- HOW IT WORKS -->
-      <section id="how" class="section how-section">
+      <!-- Compact Featured Public Rooms -->
+      <section class="app-section">
         <div class="container">
-          <header class="section-header">
-            <p class="eyebrow" data-i18n="how.eyebrow">How it works</p>
-            <h2 class="brush-title" data-i18n="how.title">From idea to game night</h2>
-            <p class="section-sub" data-i18n="how.sub">
-              An open-source client, our own generative systems and multiplayer servers — three pillars working together.
-            </p>
-          </header>
-
-          <ol class="pillars">
-            <li class="card pillar reveal">
-              <span class="pillar-num" aria-hidden="true">一</span>
-              <span class="kanji-badge kanji-blue" aria-hidden="true">開</span>
-              <h3 data-i18n="how.client.title">Open-source client</h3>
-              <p data-i18n="how.client.body">
-                The 96worlds client is built on Godot Engine 4 and open-source tech like Jolt Physics, Terrain3D, and
-                LimboAI (MIT). Use it to create games with AI, share room codes, and join your friends.
-              </p>
-              <ul class="chips">
-                <li>Godot 4.7</li>
-                <li>Jolt Physics</li>
-                <li>Terrain3D</li>
-                <li>LimboAI</li>
-                <li>MIT</li>
-              </ul>
-            </li>
-            <li class="card pillar reveal">
-              <span class="pillar-num" aria-hidden="true">二</span>
-              <span class="kanji-badge kanji-red" aria-hidden="true">創</span>
-              <h3 data-i18n="how.gen.title">Custom generative systems</h3>
-              <p data-i18n="how.gen.body">
-                Describe it in your own words. Our generative pipeline designs the game, builds the world procedurally,
-                play-tests it with AI bots and packages it for the launcher.
-              </p>
-              <ul class="chips">
-                <li data-i18n="how.gen.chip1">Game design</li>
-                <li data-i18n="how.gen.chip2">Procedural worlds</li>
-                <li data-i18n="how.gen.chip3">Bot play-testing</li>
-              </ul>
-            </li>
-            <li class="card pillar reveal">
-              <span class="pillar-num" aria-hidden="true">三</span>
-              <span class="kanji-badge kanji-blue" aria-hidden="true">繋</span>
-              <h3 data-i18n="how.mp.title">Multiplayer servers</h3>
-              <p data-i18n="how.mp.body">
-                Every game gets its own server. Share a room code and your friends are in within seconds — servers sleep
-                when nobody is playing and wake on demand.
-              </p>
-              <ul class="chips">
-                <li data-i18n="how.mp.chip1">Room codes</li>
-                <li data-i18n="how.mp.chip2">Scale to zero</li>
-                <li data-i18n="how.mp.chip3">Rust servers</li>
-              </ul>
-            </li>
-          </ol>
-
-        </div>
-      </section>
-
-      <!-- DOWNLOAD -->
-      <section id="download" class="section download-section">
-        <div class="container">
-          <header class="section-header">
-            <p class="eyebrow" data-i18n="download.eyebrow">Download</p>
-            <h2 class="brush-title" data-i18n="download.title">Get the 96worlds launcher</h2>
-            <p class="section-sub" data-i18n="download.sub">Free. Install once and join any game your friends create.</p>
-          </header>
-
-          <ul class="download-grid">
-            <li>
-              <a
-                class="card download-card"
-                data-os="windows"
-                href="%VITE_LAUNCHER_RELEASES_URL%/96WorldsLauncher-win64.exe"
-                download="96WorldsLauncher-win64.exe"
-              >
-                <span class="recommended-badge" data-i18n="download.recommended">Recommended</span>
-                <svg class="os-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.5 10.5 4.4v7.1H3Zm8.5-1.2L21 3v8.5h-9.5ZM3 12.5h7.5v7.1L3 18.5Zm8.5 0H21V21l-9.5-1.3Z" /></svg>
-                <span class="os-name">Windows</span>
-                <span class="os-meta" data-i18n="download.win.meta">Windows 10 / 11 · 64-bit</span>
-                <code class="os-file">96WorldsLauncher-win64.exe</code>
-                <span class="btn btn-primary btn-block" data-i18n="download.button">Download</span>
-              </a>
-            </li>
-            <li>
-              <a
-                class="card download-card"
-                data-os="macos"
-                href="%VITE_LAUNCHER_RELEASES_URL%/96WorldsLauncher-macOS.dmg"
-                download="96WorldsLauncher-macOS.dmg"
-              >
-                <span class="recommended-badge" data-i18n="download.recommended">Recommended</span>
-                <span class="os-icon os-glyph" aria-hidden="true">⌘</span>
-                <span class="os-name">macOS</span>
-                <span class="os-meta" data-i18n="download.mac.meta">Apple silicon &amp; Intel</span>
-                <code class="os-file">96WorldsLauncher-macOS.dmg</code>
-                <span class="btn btn-primary btn-block" data-i18n="download.button">Download</span>
-              </a>
-            </li>
-            <li>
-              <a
-                class="card download-card"
-                data-os="linux"
-                href="%VITE_LAUNCHER_RELEASES_URL%/96WorldsLauncher-x86_64.AppImage"
-                download="96WorldsLauncher-x86_64.AppImage"
-              >
-                <span class="recommended-badge" data-i18n="download.recommended">Recommended</span>
-                <svg class="os-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 5h18v14H3zM7 10l3 2-3 2M12 15h5" /></svg>
-                <span class="os-name">Linux</span>
-                <span class="os-meta" data-i18n="download.linux.meta">x86_64 · Steam Deck</span>
-                <code class="os-file">96WorldsLauncher-x86_64.AppImage</code>
-                <span class="btn btn-primary btn-block" data-i18n="download.button">Download</span>
-              </a>
-            </li>
-          </ul>
-          <p class="download-note" data-i18n="download.note">Got a room code from a friend? Open the launcher and type it in.</p>
-
-          <aside class="card community-card is-soon" aria-disabled="true">
+          <div class="app-section-head">
             <div>
-              <h3 data-i18n="community.title">Join the community</h3>
-              <p data-i18n="community.body">Share your games, find players and help shape 96worlds.gg.</p>
+              <h2>Featured Public Rooms</h2>
+              <p class="studio-muted">Watch the generated video and join straight into any live sample room.</p>
             </div>
-            <span class="btn btn-secondary" aria-hidden="true">Discord</span>
-            <span class="soon-banner" data-i18n="common.soon">Coming soon</span>
-          </aside>
+            <a href="./showcase.html" class="btn btn-ghost btn-sm">View all public rooms →</a>
+          </div>
+          <div id="home-featured-rooms" class="home-featured-grid"></div>
         </div>
       </section>
     </main>
 
-    <footer class="site-footer">
-      <div class="container footer-inner">
-        <div class="footer-brand">
-          <span class="hanko hanko-sm" aria-hidden="true"><span>世界</span></span>
-          <div>
-            <span class="wordmark"><span class="wordmark-num">96</span>worlds<span class="wordmark-tld">.gg</span></span>
-            <p data-i18n="footer.tagline">Create a world. Write the rules. Bring your friends!</p>
-          </div>
-        </div>
-        <nav class="footer-links" aria-label="Footer">
-          <a href="#showcase" data-i18n="nav.showcase">Showcase</a>
-          <a href="#how" data-i18n="nav.how">How it works</a>
-          <a href="#download" data-i18n="nav.download">Download</a>
-          <a href="./studio.html" data-i18n="nav.studio">Web Studio</a>
-        </nav>
-        <p class="footer-meta">
-          <span>© 2026 96worlds.gg</span>
-          <span data-i18n="footer.credit">Built with Godot Engine and open source.</span>
-        </p>
-      </div>
-    </footer>
-
-    <script type="module" src="./src/main.ts"></script>
+    <footer class="site-footer"></footer>
+    <script type="module" src="./src/home.ts"></script>
   </body>
 </html>

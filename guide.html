@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-page="guide">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        const storedTheme = localStorage.getItem('lemony_theme') || localStorage.getItem('96worlds_theme');
+        if (storedTheme === 'dark' || storedTheme === 'light') {
+          document.documentElement.dataset.theme = storedTheme;
+        }
+      } catch (e) {}
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Guide — Build Your Own World on Lemony Land</title>
+    <meta
+      name="description"
+      content="Learn how to prompt worlds, watch generated preview videos, share and rotate room codes, and send follow-up prompts on Lemony Land (檸地)."
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="stylesheet" href="./src/style.css" />
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header"></header>
+
+    <main id="main" class="app-main">
+      <section class="app-section">
+        <div class="container">
+          <div class="app-section-head">
+            <div>
+              <p class="eyebrow">Creator Guide</p>
+              <h1 class="app-page-title">Learn how to build your own world</h1>
+              <p class="studio-muted">
+                From a single prompt to a playable multiplayer room with a generated preview video — here is how Lemony Land works.
+              </p>
+            </div>
+            <button type="button" id="btn-guide-login" class="btn btn-cta btn-sm">Log In to Start</button>
+          </div>
+
+          <div class="guide-grid">
+            <article class="card studio-panel">
+              <span class="kanji-badge kanji-red" aria-hidden="true">檸</span>
+              <h2>1. Write a clear prompt</h2>
+              <p class="studio-muted">
+                Name the <strong>genre</strong>, <strong>setting</strong>, <strong>core mechanic</strong>, and <strong>what friends do together</strong>. Our 9-agent studio chooses the camera, lighting tone, streaming terrain, and bespoke 3D hero automatically.
+              </p>
+              <blockquote class="showcase-card-prompt">
+                <p>Procedurally generated cubic voxel world where my friends and I can mine, harvest and build to defend myself from monsters at night</p>
+              </blockquote>
+            </article>
+
+            <article class="card studio-panel">
+              <span class="kanji-badge kanji-blue" aria-hidden="true">映</span>
+              <h2>2. Watch your preview video</h2>
+              <p class="studio-muted">
+                Every newly built world captures an automated gameplay preview clip before you create or share a room. Review the terrain, atmosphere, and action directly on <strong>My Worlds</strong>.
+              </p>
+            </article>
+
+            <article class="card studio-panel">
+              <span class="kanji-badge kanji-red" aria-hidden="true">地</span>
+              <h2>3. Share &amp; rotate room codes</h2>
+              <p class="studio-muted">
+                Every world gets a short room code (like <code>LMN-4F2A</code>). Friends can enter it on the homepage or open your invite link without signing in. Need a fresh lobby? Hit <strong>Rotate Code</strong> on <strong>My Worlds</strong> to invalidate old links instantly.
+              </p>
+            </article>
+
+            <article class="card studio-panel">
+              <span class="kanji-badge kanji-blue" aria-hidden="true">改</span>
+              <h2>4. Iterate with follow-up prompts</h2>
+              <p class="studio-muted">
+                Use the follow-up prompt bar on any owned world card in <strong>My Worlds</strong> to queue adjustments and expansions — new biomes, landmarks, hazards, or quests — for future world builds.
+              </p>
+            </article>
+          </div>
+
+          <div class="card studio-panel guide-controls-card">
+            <h2>Controls: Touch vs. Mouse &amp; Keyboard</h2>
+            <div class="guide-two-col">
+              <div>
+                <h3>On Phones &amp; Tablets</h3>
+                <p class="studio-muted">Virtual thumbstick on the left to move, and multi-touch <strong>ATTACK</strong>, <strong>JUMP</strong>, <strong>USE</strong>, and <strong>PAUSE</strong> buttons on the right appear automatically.</p>
+              </div>
+              <div>
+                <h3>On Desktop (Mouse &amp; Keyboard)</h3>
+                <p class="studio-muted">Touch controls stay tucked away automatically. Move with <strong>WASD / Arrow Keys</strong>, aim with the <strong>Mouse</strong>, <strong>Click</strong> to attack, <strong>Space</strong> to jump, <strong>E</strong> to use, and <strong>Esc</strong> to pause. You can still toggle touch controls anytime.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card studio-panel guide-download-card">
+            <h2>Optional Desktop Launcher</h2>
+            <p class="studio-muted">Want native Godot 4.7 desktop performance? Grab the launcher or just keep playing straight in your browser.</p>
+            <div class="guide-download-actions">
+              <a class="btn btn-ghost btn-sm" href="%VITE_LAUNCHER_RELEASES_URL%/96WorldsLauncher-win64.exe" download>Windows (.exe)</a>
+              <a class="btn btn-ghost btn-sm" href="%VITE_LAUNCHER_RELEASES_URL%/96WorldsLauncher-macOS.dmg" download>macOS (.dmg)</a>
+              <a class="btn btn-ghost btn-sm" href="%VITE_LAUNCHER_RELEASES_URL%/96WorldsLauncher-x86_64.AppImage" download>Linux (.AppImage)</a>
+              <a class="btn btn-cta btn-sm" href="./showcase.html">Browse Public Rooms</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer"></footer>
+    <script type="module" src="./src/guide_page.ts"></script>
+  </body>
+</html>

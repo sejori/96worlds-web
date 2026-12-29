@@ -1,5 +1,5 @@
 /**
- * Zero-dependency i18n for 96worlds.gg.
+ * Zero-dependency i18n for Lemony Land.
  *
  * Markup hooks:
  *   data-i18n="key"                 -> sets textContent
@@ -12,15 +12,19 @@
 export const LANGS = ['en', 'pt-BR', 'ja'] as const;
 export type Lang = (typeof LANGS)[number];
 
-const STORAGE_KEY = '96worlds_lang';
+const STORAGE_KEY = 'lemony_lang';
 
 type Dict = Record<string, string>;
 
 const en: Dict = {
-  'meta.title.home': '96worlds.gg — Create a world. Write the rules. Bring your friends!',
-  'meta.title.studio': 'Web Studio — 96worlds.gg',
+  'meta.title.home': 'Lemony Land — Create a world. Write the rules. Bring your friends!',
+  'meta.title.showcase': 'Public Showcase — Lemony Land',
+  'meta.title.worlds': 'My Worlds — Lemony Land',
+  'meta.title.guide': 'Guide — Lemony Land',
+  'meta.title.play': 'Play — Lemony Land',
+  'meta.title.studio': 'Web Studio — Lemony Land',
   'meta.description':
-    'The 96worlds.gg client is your home to create, share, and join living multiplayer games. Create a world. Write the rules. Bring your friends!',
+    'The Lemony Land client is your home to create, share, and join living multiplayer games. Create a world. Write the rules. Bring your friends!',
 
   'nav.skip': 'Skip to content',
   'nav.label': 'Primary',
@@ -34,17 +38,17 @@ const en: Dict = {
   'common.soon': 'Coming soon',
   'theme.toDark': 'Switch to dark theme',
   'theme.toLight': 'Switch to light theme',
-  'brand.home': '96worlds.gg home',
+  'brand.home': 'Lemony Land home',
 
   'hero.eyebrow': 'AI-native multiplayer game creation',
   'hero.line1': 'Create a world.',
   'hero.line2': 'Write the rules.',
   'hero.line3': 'Bring your friends!',
   'hero.lead':
-    'The 96worlds client is your home to create custom games, share room codes, and jump into living multiplayer worlds with your friends.',
+    'The Lemony Land client is your home to create custom games, share room codes, and jump into living multiplayer worlds with your friends.',
   'hero.cta': 'Get Started Now',
   'hero.secondary': 'Watch showcase',
-  'hero.stampLabel': 'Sekai — world',
+  'hero.stampLabel': '檸地 — Lemony Land',
 
   'how.eyebrow': 'How it works',
   'how.title': 'From idea to game night',
@@ -52,7 +56,7 @@ const en: Dict = {
     'An open-source client, our own generative systems and multiplayer servers — three pillars working together.',
   'how.client.title': 'Open-source client',
   'how.client.body':
-    'The 96worlds client is built on Godot Engine 4 and open-source tech like Jolt Physics, Terrain3D, and LimboAI (MIT). Use it to create games with AI, share room codes, and join your friends.',
+    'The Lemony Land client is built on Godot Engine 4 and open-source tech like Jolt Physics, Terrain3D, and LimboAI (MIT). Use it to create games with AI, share room codes, and join your friends.',
   'how.gen.title': 'Custom generative systems',
   'how.gen.body':
     'Describe it in your own words. Our generative pipeline designs the game, builds the world procedurally, play-tests it with AI bots and packages it for the launcher.',
@@ -93,14 +97,14 @@ const en: Dict = {
   'showcase.step3': 'Bot-tested',
   'showcase.step4': 'Ready to play',
   'showcase.resultLabel': 'Result: Sunken Coral Temple',
-  'showcase.videoLabel': 'Gameplay recorded in the 96worlds launcher',
+  'showcase.videoLabel': 'Gameplay recorded in the Lemony Land launcher',
   'showcase.copyPrompt': 'Copy Prompt',
   'showcase.copied': 'Copied!',
   'showcase.prev': 'Previous template',
   'showcase.next': 'Next template',
 
   'download.eyebrow': 'Download',
-  'download.title': 'Get the 96worlds launcher',
+  'download.title': 'Get the Lemony Land launcher',
   'download.sub': 'Free. Install once to create games, share room codes, and join your friends.',
   'download.recommended': 'Recommended',
   'download.button': 'Download',
@@ -110,7 +114,7 @@ const en: Dict = {
   'download.note': 'Got a room code from a friend? Open the launcher and type it in.',
 
   'community.title': 'Join the community',
-  'community.body': 'Share your games, find players and help shape 96worlds.gg.',
+  'community.body': 'Share your games, find players and help shape Lemony Land.',
 
   'footer.tagline': 'Create a world. Write the rules. Bring your friends!',
   'footer.credit': 'Built with Godot Engine and open source.',
@@ -131,10 +135,10 @@ const en: Dict = {
 };
 
 const ptBR: Dict = {
-  'meta.title.home': '96worlds.gg — Crie um mundo. Escreva as regras. Traga seus amigos!',
-  'meta.title.studio': 'Estúdio Web — 96worlds.gg',
+  'meta.title.home': 'Lemony Land — Crie um mundo. Escreva as regras. Traga seus amigos!',
+  'meta.title.studio': 'Estúdio Web — Lemony Land',
   'meta.description':
-    'O cliente 96worlds.gg é o seu lugar para criar, compartilhar e jogar mundos multiplayer vivos. Crie um mundo. Escreva as regras. Traga seus amigos!',
+    'O cliente Lemony Land é o seu lugar para criar, compartilhar e jogar mundos multiplayer vivos. Crie um mundo. Escreva as regras. Traga seus amigos!',
 
   'nav.skip': 'Pular para o conteúdo',
   'nav.label': 'Principal',
@@ -148,17 +152,17 @@ const ptBR: Dict = {
   'common.soon': 'Em breve',
   'theme.toDark': 'Mudar para o tema escuro',
   'theme.toLight': 'Mudar para o tema claro',
-  'brand.home': 'Página inicial do 96worlds.gg',
+  'brand.home': 'Página inicial do Lemony Land',
 
   'hero.eyebrow': 'Criação de jogos multiplayer com IA',
   'hero.line1': 'Crie um mundo.',
   'hero.line2': 'Escreva as regras.',
   'hero.line3': 'Traga seus amigos!',
   'hero.lead':
-    'O cliente 96worlds é o seu lugar para criar jogos personalizados, compartilhar códigos de sala e jogar mundos multiplayer vivos com seus amigos.',
+    'O cliente Lemony Land é o seu lugar para criar jogos personalizados, compartilhar códigos de sala e jogar mundos multiplayer vivos com seus amigos.',
   'hero.cta': 'Comece agora',
   'hero.secondary': 'Ver vitrine',
-  'hero.stampLabel': 'Sekai — mundo',
+  'hero.stampLabel': '檸地 — Lemony Land',
 
   'how.eyebrow': 'Como funciona',
   'how.title': 'Da ideia à noite de jogo',
@@ -166,7 +170,7 @@ const ptBR: Dict = {
     'Um cliente de código aberto, sistemas generativos próprios e servidores multiplayer — três pilares trabalhando juntos.',
   'how.client.title': 'Cliente de código aberto',
   'how.client.body':
-    'O cliente 96worlds é construído sobre o Godot Engine 4 e tecnologias abertas como Jolt Physics, Terrain3D e LimboAI (MIT). Use-o para criar jogos com IA, compartilhar códigos e entrar com a galera.',
+    'O cliente Lemony Land é construído sobre o Godot Engine 4 e tecnologias abertas como Jolt Physics, Terrain3D e LimboAI (MIT). Use-o para criar jogos com IA, compartilhar códigos e entrar com a galera.',
   'how.gen.title': 'Sistemas generativos próprios',
   'how.gen.body':
     'Descreva com suas palavras. Nosso pipeline generativo projeta o jogo, constrói o mundo de forma procedural, testa tudo com bots de IA e empacota para o launcher.',
@@ -207,14 +211,14 @@ const ptBR: Dict = {
   'showcase.step3': 'Testado por bots',
   'showcase.step4': 'Pronto para jogar',
   'showcase.resultLabel': 'Resultado: Templo de Coral Submerso',
-  'showcase.videoLabel': 'Gameplay gravado no launcher do 96worlds',
+  'showcase.videoLabel': 'Gameplay gravado no launcher do Lemony Land',
   'showcase.copyPrompt': 'Copiar prompt',
   'showcase.copied': 'Copiado!',
   'showcase.prev': 'Modelo anterior',
   'showcase.next': 'Próximo modelo',
 
   'download.eyebrow': 'Baixar',
-  'download.title': 'Baixe o launcher do 96worlds',
+  'download.title': 'Baixe o launcher do Lemony Land',
   'download.sub': 'Grátis. Instale uma vez para criar jogos, compartilhar códigos de sala e jogar com amigos.',
   'download.recommended': 'Recomendado',
   'download.button': 'Baixar',
@@ -224,7 +228,7 @@ const ptBR: Dict = {
   'download.note': 'Recebeu um código de sala de um amigo? Abra o launcher e digite o código.',
 
   'community.title': 'Entre na comunidade',
-  'community.body': 'Compartilhe seus jogos, encontre jogadores e ajude a moldar o 96worlds.gg.',
+  'community.body': 'Compartilhe seus jogos, encontre jogadores e ajude a moldar o Lemony Land.',
 
   'footer.tagline': 'Crie um mundo. Escreva as regras. Traga seus amigos!',
   'footer.credit': 'Feito com Godot Engine e código aberto.',
@@ -245,10 +249,10 @@ const ptBR: Dict = {
 };
 
 const ja: Dict = {
-  'meta.title.home': '96worlds.gg — 世界を創る。ルールを書く。仲間を呼ぼう！',
-  'meta.title.studio': 'Webスタジオ — 96worlds.gg',
+  'meta.title.home': 'Lemony Land — 世界を創る。ルールを書く。仲間を呼ぼう！',
+  'meta.title.studio': 'Webスタジオ — Lemony Land',
   'meta.description':
-    '96worlds.ggクライアントは、マルチプレイヤーゲームを創り、共有し、参加できるプラットフォームです。世界を創る。ルールを書く。仲間を呼ぼう！',
+    'Lemony Landクライアントは、マルチプレイヤーゲームを創り、共有し、参加できるプラットフォームです。世界を創る。ルールを書く。仲間を呼ぼう！',
 
   'nav.skip': '本文へスキップ',
   'nav.label': 'メインメニュー',
@@ -262,24 +266,24 @@ const ja: Dict = {
   'common.soon': '近日公開',
   'theme.toDark': 'ダークテーマに切り替え',
   'theme.toLight': 'ライトテーマに切り替え',
-  'brand.home': '96worlds.gg ホーム',
+  'brand.home': 'Lemony Land ホーム',
 
   'hero.eyebrow': 'AIネイティブなマルチプレイヤーゲーム制作',
   'hero.line1': '世界を創る。',
   'hero.line2': 'ルールを書く。',
   'hero.line3': '仲間を呼ぼう！',
   'hero.lead':
-    '96worldsクライアントは、AIと共に独自のゲームを創り、ルームコードで共有し、友達とマルチプレイヤーの世界へ飛び込めるオールインワン環境です。',
+    'Lemony Landクライアントは、AIと共に独自のゲームを創り、ルームコードで共有し、友達とマルチプレイヤーの世界へ飛び込めるオールインワン環境です。',
   'hero.cta': '今すぐ始める',
   'hero.secondary': 'ショーケースを見る',
-  'hero.stampLabel': '世界',
+  'hero.stampLabel': '檸地',
 
   'how.eyebrow': '仕組み',
   'how.title': 'アイデアから、みんなで遊べるゲームへ',
   'how.sub': 'オープンソースのクライアント、独自の生成システム、そしてマルチプレイヤーサーバー。3つの柱で動いています。',
   'how.client.title': 'オープンソースのクライアント',
   'how.client.body':
-    '96worldsクライアントはGodot Engine 4をはじめ、Jolt Physics、Terrain3D、LimboAI（MITライセンス）で構築。ゲームの制作から、ルームコードの共有、仲間との参加までこれひとつで行えます。',
+    'Lemony LandクライアントはGodot Engine 4をはじめ、Jolt Physics、Terrain3D、LimboAI（MITライセンス）で構築。ゲームの制作から、ルームコードの共有、仲間との参加までこれひとつで行えます。',
   'how.gen.title': '独自の生成システム',
   'how.gen.body':
     '普段の言葉で説明するだけ。独自の生成パイプラインがゲームを設計し、ワールドをプロシージャルに構築し、AIボットでプレイテストしてから、ランチャー用にパッケージします。',
@@ -320,14 +324,14 @@ const ja: Dict = {
   'showcase.step3': 'ボットでテスト済み',
   'showcase.step4': 'プレイ準備OK',
   'showcase.resultLabel': '結果：海底の珊瑚寺院（Sunken Coral Temple）',
-  'showcase.videoLabel': '96worldsランチャーで録画したゲームプレイ',
+  'showcase.videoLabel': 'Lemony Landランチャーで録画したゲームプレイ',
   'showcase.copyPrompt': 'プロンプトをコピー',
   'showcase.copied': 'コピーしました！',
   'showcase.prev': '前のテンプレート',
   'showcase.next': '次のテンプレート',
 
   'download.eyebrow': 'ダウンロード',
-  'download.title': '96worldsランチャーを入手',
+  'download.title': 'Lemony Landランチャーを入手',
   'download.sub': '無料。一度インストールすれば、ゲームの制作、共有、仲間とのプレイがすべて可能になります。',
   'download.recommended': 'おすすめ',
   'download.button': 'ダウンロード',
@@ -337,7 +341,7 @@ const ja: Dict = {
   'download.note': '友達からルームコードをもらった？ランチャーを開いてコードを入力するだけ。',
 
   'community.title': 'コミュニティに参加',
-  'community.body': 'ゲームを共有して、仲間を見つけて、96worlds.ggを一緒に作ろう。',
+  'community.body': 'ゲームを共有して、仲間を見つけて、Lemony Landを一緒に作ろう。',
 
   'footer.tagline': '世界を創る。ルールを書く。仲間を呼ぼう！',
   'footer.credit': 'Godot Engineとオープンソースで構築。',
@@ -432,5 +436,5 @@ export function applyLanguage(lang: Lang, persist = false): void {
     }
   }
 
-  document.dispatchEvent(new CustomEvent('96worlds:languagechange', { detail: { lang } }));
+  document.dispatchEvent(new CustomEvent('lemonyland:languagechange', { detail: { lang } }));
 }

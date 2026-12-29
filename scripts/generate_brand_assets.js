@@ -84,10 +84,10 @@ async function generateAssets() {
         letter-spacing: 0.5px;
       }
       .brand-num {
-        color: #d7261e;
+        color: #e11d48;
       }
       .brand-tld {
-        color: #1f4fd8;
+        color: #2563eb;
       }
       .tag-pill {
         margin-left: 20px;
@@ -165,12 +165,12 @@ async function generateAssets() {
   <body>
     <div class="speedlines"></div>
     <div class="enso"></div>
-    <div class="hanko-large">世界</div>
+    <div class="hanko-large">檸地</div>
 
     <div class="header">
-      <div class="hanko-header">世界</div>
-      <div class="brand-title"><span class="brand-num">96</span>worlds<span class="brand-tld">.gg</span></div>
-      <div class="tag-pill">AI-Native Game Engine</div>
+      <div class="hanko-header">檸地</div>
+      <div class="brand-title"><span class="brand-num">lemony</span> <span class="brand-tld">land</span></div>
+      <div class="tag-pill">AI-Native Game Studio</div>
     </div>
 
     <div class="main">
@@ -180,7 +180,7 @@ async function generateAssets() {
         <span class="hl-blue">Bring your friends!</span>
       </div>
       <p class="lead">
-        The 96worlds.gg client is your home to create, share, and join living multiplayer games with your friends.
+        Lemony Land is your home to create, share, and join living multiplayer games right from your browser.
       </p>
     </div>
 
@@ -190,7 +190,7 @@ async function generateAssets() {
         <span class="badge">⚡ Custom Generative Systems</span>
         <span class="badge">🌐 Scale-to-Zero Multiplayer</span>
       </div>
-      <div style="font-size: 18px; font-weight: 800; color: #1f4fd8; letter-spacing: 0.5px;">96worlds.gg</div>
+      <div style="font-size: 18px; font-weight: 800; color: #2563eb; letter-spacing: 0.5px;">lemony land</div>
     </div>
   </body>
   </html>
@@ -201,7 +201,7 @@ async function generateAssets() {
   await page.screenshot({ path: join(__dirname, '../public/og-image.png'), type: 'png' });
   console.log('✓ Created public/og-image.png');
 
-  // 2. Favicon (64x64) - Hanko seal icon with 世界
+  // 2. Favicon (64x64) - Hanko seal icon with 檸地
   const favHtml = `
   <!DOCTYPE html>
   <html>
@@ -221,11 +221,12 @@ async function generateAssets() {
       .stamp {
         width: 58px;
         height: 58px;
-        background: #d7261e;
+        background: #e11d48;
+        border: 3px solid #2563eb;
         border-radius: 12px;
         color: #ffffff;
         font-family: 'Yuji Boku', serif;
-        font-size: 26px;
+        font-size: 24px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -236,7 +237,7 @@ async function generateAssets() {
     </style>
   </head>
   <body>
-    <div class="stamp">世界</div>
+    <div class="stamp">檸地</div>
   </body>
   </html>
   `;
@@ -266,11 +267,12 @@ async function generateAssets() {
       .stamp {
         width: 150px;
         height: 150px;
-        background: #d7261e;
+        background: #e11d48;
+        border: 6px solid #2563eb;
         border-radius: 32px;
         color: #ffffff;
         font-family: 'Yuji Boku', serif;
-        font-size: 68px;
+        font-size: 62px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -280,7 +282,7 @@ async function generateAssets() {
     </style>
   </head>
   <body>
-    <div class="stamp">世界</div>
+    <div class="stamp">檸地</div>
   </body>
   </html>
   `;

@@ -2,6 +2,7 @@
   {
     "slug": "voxel-night-defense",
     "id": "voxel-night-defense",
+    "publicRoomCode": "PUB-VOXEL",
     "cartridge": "01",
     "title": "Voxel Haven: Nightfall",
     "badge": "Voxel Survival",
@@ -10,6 +11,12 @@
     "videoWebm": "./showcase/voxel-night-defense.webm",
     "videoMp4": "./showcase/voxel-night-defense.mp4",
     "poster": "./showcase/voxel-night-defense-poster.jpg",
+    "theme": {
+      "sky_top_hex": "#0f172a",
+      "sky_bottom_hex": "#1e3a5f",
+      "grid_tint_hex": "#38bdf8",
+      "zone_title": "Voxel Haven: Nightfall"
+    },
     "telemetry": {
       "costUsd": 0.98432,
       "tokens": 2540905,
@@ -31,6 +38,7 @@
   {
     "slug": "bedroom-racer",
     "id": "bedroom-racer",
+    "publicRoomCode": "PUB-RACE",
     "cartridge": "02",
     "title": "Turbo Treads: Bedroom GP",
     "badge": "Track Racer",
@@ -39,6 +47,12 @@
     "videoWebm": "./showcase/bedroom-racer.webm",
     "videoMp4": "./showcase/bedroom-racer.mp4",
     "poster": "./showcase/bedroom-racer-poster.jpg",
+    "theme": {
+      "sky_top_hex": "#1e293b",
+      "sky_bottom_hex": "#3b82f6",
+      "grid_tint_hex": "#fb7185",
+      "zone_title": "Turbo Treads: Bedroom GP"
+    },
     "telemetry": {
       "costUsd": 0.96727,
       "tokens": 2740842,
@@ -60,6 +74,7 @@
   {
     "slug": "spaceport-mystery",
     "id": "spaceport-mystery",
+    "publicRoomCode": "PUB-DOCK7",
     "cartridge": "03",
     "title": "Murder at Dock 7",
     "badge": "Space Mystery FPS",
@@ -68,6 +83,12 @@
     "videoWebm": "./showcase/spaceport-mystery.webm",
     "videoMp4": "./showcase/spaceport-mystery.mp4",
     "poster": "./showcase/spaceport-mystery-poster.jpg",
+    "theme": {
+      "sky_top_hex": "#090d16",
+      "sky_bottom_hex": "#1d2d50",
+      "grid_tint_hex": "#60a5fa",
+      "zone_title": "Murder at Dock 7"
+    },
     "telemetry": {
       "costUsd": 1.01996,
       "tokens": 2995243,
@@ -89,6 +110,7 @@
   {
     "slug": "medieval-tile-rpg",
     "id": "medieval-tile-rpg",
+    "publicRoomCode": "PUB-HEARTH",
     "cartridge": "04",
     "title": "Hearthvale: Skills & Service",
     "badge": "Medieval RPG",
@@ -97,6 +119,12 @@
     "videoWebm": "./showcase/medieval-tile-rpg.webm",
     "videoMp4": "./showcase/medieval-tile-rpg.mp4",
     "poster": "./showcase/medieval-tile-rpg-poster.jpg",
+    "theme": {
+      "sky_top_hex": "#1b2838",
+      "sky_bottom_hex": "#2f5d62",
+      "grid_tint_hex": "#f59e0b",
+      "zone_title": "Hearthvale: Skills & Service"
+    },
     "telemetry": {
       "costUsd": 0.90971,
       "tokens": 2581676,
@@ -118,6 +146,7 @@
   {
     "slug": "ancient-greece-rts",
     "id": "ancient-greece-rts",
+    "publicRoomCode": "PUB-OLYM",
     "cartridge": "05",
     "title": "Olympus Ascendant",
     "badge": "Ancient Greece RTS",
@@ -126,6 +155,12 @@
     "videoWebm": "./showcase/ancient-greece-rts.webm",
     "videoMp4": "./showcase/ancient-greece-rts.mp4",
     "poster": "./showcase/ancient-greece-rts-poster.jpg",
+    "theme": {
+      "sky_top_hex": "#172554",
+      "sky_bottom_hex": "#0284c7",
+      "grid_tint_hex": "#fbbf24",
+      "zone_title": "Olympus Ascendant"
+    },
     "telemetry": {
       "costUsd": 0.76652,
       "tokens": 2163623,

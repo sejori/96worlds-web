@@ -11,6 +11,10 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
+        showcase: resolve(__dirname, 'showcase.html'),
+        worlds: resolve(__dirname, 'worlds.html'),
+        guide: resolve(__dirname, 'guide.html'),
+        play: resolve(__dirname, 'play.html'),
         studio: resolve(__dirname, 'studio.html'),
       },
     },

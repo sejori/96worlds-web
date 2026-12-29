@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-page="showcase">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        const storedTheme = localStorage.getItem('lemony_theme') || localStorage.getItem('96worlds_theme');
+        if (storedTheme === 'dark' || storedTheme === 'light') {
+          document.documentElement.dataset.theme = storedTheme;
+        }
+      } catch (e) {}
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Public Showcase — Lemony Land</title>
+    <meta
+      name="description"
+      content="Explore public rooms on Lemony Land (檸地), watch the generated showcase video, read the prompt that built each world, and join straight in."
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="stylesheet" href="./src/style.css" />
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header"></header>
+
+    <main id="main" class="app-main">
+      <section class="app-section">
+        <div class="container">
+          <div class="app-section-head">
+            <div>
+              <p class="eyebrow">Public Rooms</p>
+              <h1 class="app-page-title">Showcase</h1>
+              <p class="studio-muted">
+                Every public room below shows the exact prompt that created it and a recorded gameplay video. Tap Join Room to play instantly — no login needed.
+              </p>
+            </div>
+            <button type="button" id="btn-refresh-showcase" class="btn btn-ghost btn-sm">Refresh Rooms</button>
+          </div>
+
+          <div id="showcase-rooms-grid" class="showcase-cards-grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer"></footer>
+    <script type="module" src="./src/showcase_page.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en" data-page="play">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        const storedTheme = localStorage.getItem('lemony_theme') || localStorage.getItem('96worlds_theme');
+        if (storedTheme === 'dark' || storedTheme === 'light') {
+          document.documentElement.dataset.theme = storedTheme;
+        }
+      } catch (e) {}
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Play — Lemony Land</title>
+    <meta
+      name="description"
+      content="Play Lemony Land multiplayer rooms directly in your browser with automatic touch controls or mouse and keyboard."
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="stylesheet" href="./src/style.css" />
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header"></header>
+
+    <main id="main" class="app-main play-main">
+      <!-- Shown only when no ?room= is supplied -->
+      <section class="app-section" id="play-join-gate">
+        <div class="container">
+          <div class="card studio-panel play-join-card">
+            <p class="eyebrow">Web Player</p>
+            <h1>Enter a Room Code</h1>
+            <p class="studio-muted">
+              No login required. Touch controls appear automatically on mobile, and mouse &amp; keyboard activate on desktop.
+            </p>
+            <form id="play-join-form" class="studio-join-form">
+              <label class="visually-hidden" for="play-room-code-input">Room code</label>
+              <input
+                id="play-room-code-input"
+                type="text"
+                class="studio-input"
+                placeholder="Room code (e.g. PUB-VOXEL)"
+                maxlength="32"
+                required
+              />
+              <label class="visually-hidden" for="player-name-input">Your display name</label>
+              <input
+                id="player-name-input"
+                type="text"
+                class="studio-input"
+                placeholder="Your name (optional)"
+                maxlength="24"
+              />
+              <button type="submit" id="btn-play-join" class="btn btn-cta btn-sm">Join Room</button>
+            </form>
+            <div class="home-quick-codes">
+              <span class="studio-muted">Public rooms:</span>
+              <a href="./play.html?room=PUB-VOXEL" class="room-pill-link">PUB-VOXEL</a>
+              <a href="./play.html?room=PUB-RACE" class="room-pill-link">PUB-RACE</a>
+              <a href="./play.html?room=PUB-DOCK7" class="room-pill-link">PUB-DOCK7</a>
+              <a href="./play.html?room=PUB-HEARTH" class="room-pill-link">PUB-HEARTH</a>
+              <a href="./play.html?room=PUB-OLYM" class="room-pill-link">PUB-OLYM</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Active Multiplayer Web Player -->
+      <section class="app-section" id="player-stage-section" hidden>
+        <div class="container">
+          <div class="card studio-panel studio-player-card play-fullscreen-shell">
+            <div class="studio-panel-header">
+              <div>
+                <p class="eyebrow" id="player-world-meta">ROOM</p>
+                <h1 id="player-world-title" class="play-room-title">Loading world…</h1>
+              </div>
+              <div class="studio-player-controls-bar">
+                <span class="studio-badge input-mode-pill" id="player-input-mode-pill">Input: Detecting…</span>
+                <span class="studio-badge studio-badge-online" id="player-count-badge">1/8 online</span>
+                <button type="button" id="btn-share-room" class="btn btn-cta btn-sm">Share Room Link</button>
+                <button type="button" id="btn-toggle-touch" class="btn btn-ghost btn-sm" aria-pressed="false">
+                  Touch Controls: OFF
+                </button>
+              </div>
+            </div>
+
+            <div class="studio-share-bar" id="player-share-bar">
+              <label class="visually-hidden" for="player-share-url">Shareable room invite link</label>
+              <input
+                id="player-share-url"
+                type="text"
+                class="studio-input studio-share-input"
+                readonly
+                aria-label="Shareable room invite link"
+              />
+              <span class="studio-share-feedback" id="player-share-feedback" role="status">
+                Share this link so friends can join immediately — no login required.
+              </span>
+            </div>
+
+            <div class="studio-roster" id="player-roster" aria-label="Connected players"></div>
+
+            <div class="studio-stage-wrap" id="studio-stage-wrap">
+              <div class="studio-stage-media" id="studio-stage-media" data-input-mode="mouse-keyboard">
+                <canvas
+                  id="player-stage-canvas"
+                  class="studio-stage-canvas"
+                  aria-label="Interactive Lemony Land Multiplayer World"
+                ></canvas>
+                <iframe
+                  id="player-godot-iframe"
+                  class="studio-stage-iframe"
+                  title="Lemony Land Godot Web Runtime"
+                  hidden
+                  allow="autoplay; fullscreen; gamepad"
+                ></iframe>
+                <div class="studio-stage-hud" id="player-stage-hud">
+                  <span id="player-ws-status">Room: connecting…</span>
+                  <span id="touch-readout">Input: idle</span>
+                </div>
+
+                <!-- Virtual Touch Controls (auto-enabled on touch devices) -->
+                <div class="studio-touch-overlay" id="touch-controller-overlay" aria-label="Virtual Touch Controller" hidden>
+                  <div class="virtual-stick" id="virtual-stick" role="application" aria-label="Virtual movement stick">
+                    <div class="virtual-stick-ring"></div>
+                    <div class="virtual-stick-knob" id="virtual-stick-knob"></div>
+                  </div>
+                  <div class="touch-action-cluster" aria-label="Touch action buttons">
+                    <button type="button" class="touch-btn touch-btn-sm" data-touch-action="PAUSE">PAUSE</button>
+                    <button type="button" class="touch-btn touch-btn-secondary" data-touch-action="USE">USE</button>
+                    <button type="button" class="touch-btn touch-btn-sm" data-touch-action="JUMP">JUMP</button>
+                    <button type="button" class="touch-btn touch-btn-primary" data-touch-action="ATTACK">ATTACK</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p class="studio-stage-note" id="player-controls-hint">
+              Mouse &amp; Keyboard: WASD / Arrows Move · Mouse Aim · Click Attack · Space Jump · E Use · Esc Pause
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer"></footer>
+    <script type="module" src="./src/play_page.ts"></script>
+  </body>
+</html>

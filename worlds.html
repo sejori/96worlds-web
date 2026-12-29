@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" data-page="worlds">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        const storedTheme = localStorage.getItem('lemony_theme') || localStorage.getItem('96worlds_theme');
+        if (storedTheme === 'dark' || storedTheme === 'light') {
+          document.documentElement.dataset.theme = storedTheme;
+        }
+      } catch (e) {}
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Worlds — Lemony Land</title>
+    <meta
+      name="description"
+      content="Create new 3D worlds with preview videos, manage rotatable room codes, and queue follow-up prompts to expand your Lemony Land games."
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="stylesheet" href="./src/style.css" />
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header"></header>
+
+    <main id="main" class="app-main">
+      <section class="app-section">
+        <div class="container">
+          <div class="app-section-head">
+            <div>
+              <p class="eyebrow">Creator Studio</p>
+              <h1 class="app-page-title">My Worlds</h1>
+              <p class="studio-muted">
+                Build a new world with a preview video, rotate shareable room codes anytime, and queue follow-up prompts to adjust or expand your worlds.
+              </p>
+            </div>
+            <button type="button" id="btn-refresh-my-worlds" class="btn btn-ghost btn-sm">Refresh</button>
+          </div>
+
+          <!-- Composer -->
+          <div class="card studio-panel app-composer-card">
+            <h2>Create a New World</h2>
+            <form id="world-gen-form" class="studio-stack-form">
+              <label class="studio-field">
+                <span>Describe your world</span>
+                <textarea
+                  id="gen-prompt"
+                  class="studio-input studio-textarea"
+                  rows="3"
+                  placeholder="Procedurally generated cubic voxel world where my friends and I can mine, harvest and build..."
+                  required
+                ></textarea>
+              </label>
+              <div class="app-composer-footer">
+                <button type="submit" id="btn-generate-world" class="btn btn-cta btn-lg">Login to create a room</button>
+                <a href="./guide.html" class="home-guide-link">Learn how to build your own world →</a>
+              </div>
+            </form>
+            <p class="studio-feedback" id="gen-status-output" role="status"></p>
+          </div>
+
+          <!-- Immediate Generated Preview Card (shown after build finishes) -->
+          <div id="generated-preview-card" class="card world-manage-card generated-preview-card" hidden></div>
+
+          <!-- Signed-Out Gate -->
+          <div id="worlds-signed-out-gate" class="card studio-panel worlds-gate-card">
+            <h2>Sign in to see your worlds</h2>
+            <p class="studio-muted">
+              Log in from the top-right account menu to view the worlds you own, rotate room codes, and queue follow-up prompts.
+            </p>
+            <button type="button" id="btn-worlds-gate-login" class="btn btn-cta">Login to create a room</button>
+          </div>
+
+          <!-- Authenticated User's Worlds Grid -->
+          <div id="my-worlds-grid" class="my-worlds-grid" hidden></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer"></footer>
+    <script type="module" src="./src/worlds_page.ts"></script>
+  </body>
+</html>

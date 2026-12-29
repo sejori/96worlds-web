@@ -1,3 +1,36 @@
+export interface FollowUpPromptEntry {
+  id: string;
+  prompt: string;
+  created_at: string;
+  status: string;
+}
+
+export interface MyWorldRecord {
+  world_id: string;
+  build_id?: string;
+  room_code: string;
+  title: string;
+  prompt: string;
+  cartridge_id?: string;
+  status?: string;
+  video_status?: string;
+  video_url?: string | null;
+  poster_url?: string | null;
+  ws_path?: string;
+  active_players?: number;
+  max_players?: number;
+  created_at?: string;
+  owner_email?: string;
+  follow_up_prompts?: FollowUpPromptEntry[];
+  theme?: {
+    sky_top_hex?: string;
+    sky_bottom_hex?: string;
+    grid_tint_hex?: string;
+    zone_title?: string;
+    boss_name?: string;
+  };
+}
+
 export interface UserProfile {
   id: string;
   email: string;
@@ -218,6 +251,60 @@ export class AuthService {
       return data.users || [];
     } catch {
       return [];
+    }
+  }
+
+  public async listMyWorlds(): Promise<MyWorldRecord[]> {
+    if (!this.state.token) return [];
+    try {
+      const res = await fetch(`${this.apiBase}/api/my/worlds`, {
+        headers: this.getAuthHeaders(),
+      });
+      if (!res.ok) return [];
+      const data = (await res.json()) as { worlds?: MyWorldRecord[] };
+      return Array.isArray(data.worlds) ? data.worlds : [];
+    } catch {
+      return [];
+    }
+  }
+
+  public async rotateWorldRoomCode(
+    worldId: string
+  ): Promise<{ ok: boolean; room_code?: string; old_room_code?: string; error?: string }> {
+    if (!this.state.token) return { ok: false, error: 'Not signed in' };
+    try {
+      const res = await fetch(`${this.apiBase}/api/worlds/${encodeURIComponent(worldId)}/rotate-code`, {
+        method: 'POST',
+        headers: this.getAuthHeaders(),
+      });
+      const data = (await res.json()) as { room_code?: string; old_room_code?: string; error?: string };
+      if (!res.ok) return { ok: false, error: data.error || `HTTP ${res.status}` };
+      return { ok: true, room_code: data.room_code, old_room_code: data.old_room_code };
+    } catch (e) {
+      return { ok: false, error: String(e) };
+    }
+  }
+
+  public async sendFollowUpPrompt(
+    worldId: string,
+    prompt: string
+  ): Promise<{ ok: boolean; entry?: FollowUpPromptEntry; follow_up_prompts?: FollowUpPromptEntry[]; error?: string }> {
+    if (!this.state.token) return { ok: false, error: 'Not signed in' };
+    try {
+      const res = await fetch(`${this.apiBase}/api/worlds/${encodeURIComponent(worldId)}/follow-up`, {
+        method: 'POST',
+        headers: this.getAuthHeaders(),
+        body: JSON.stringify({ prompt }),
+      });
+      const data = (await res.json()) as {
+        entry?: FollowUpPromptEntry;
+        follow_up_prompts?: FollowUpPromptEntry[];
+        error?: string;
+      };
+      if (!res.ok) return { ok: false, error: data.error || `HTTP ${res.status}` };
+      return { ok: true, entry: data.entry, follow_up_prompts: data.follow_up_prompts };
+    } catch (e) {
+      return { ok: false, error: String(e) };
     }
   }
 

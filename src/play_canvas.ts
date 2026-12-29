@@ -30,6 +30,7 @@ export interface PlayableWorldConfig {
     players: Array<{ peer_id: string; name: string; color: string; pos: [number, number, number]; last_action?: string }>;
     localPos: [number, number, number];
     lastAction: string;
+    rotatedTo?: string;
   }) => void;
 }
 
@@ -96,6 +97,7 @@ export class InteractiveBrowserClient {
   private lastNetSendMs = 0;
   private lastSentPos: [number, number, number] = [0, 0, 0];
   private paused = false;
+  private rotatedTo?: string;
 
   constructor(canvas: HTMLCanvasElement, config: PlayableWorldConfig) {
     this.canvas = canvas;
@@ -288,6 +290,21 @@ export class InteractiveBrowserClient {
         this.remotePlayers.delete(pid);
         this.emitStatus();
       }
+    } else if (t === 'room_rotated') {
+      const nextCode = String(msg.new_room_code || '').trim();
+      if (nextCode) {
+        this.rotatedTo = nextCode;
+        this.emitStatus();
+      }
+    }
+  }
+
+  public aimTowardCanvasCoords(clientX: number, clientY: number): void {
+    const rect = this.canvas.getBoundingClientRect();
+    const dx = clientX - (rect.left + rect.width * 0.5);
+    const dy = clientY - (rect.top + rect.height * 0.54);
+    if (Math.hypot(dx, dy) > 8) {
+      this.localPlayer.rot_y = Math.atan2(dx, dy);
     }
   }
 
@@ -368,6 +385,7 @@ export class InteractiveBrowserClient {
       players,
       localPos: players[0].pos,
       lastAction: this.localPlayer.lastAction,
+      rotatedTo: this.rotatedTo,
     });
   }
 
